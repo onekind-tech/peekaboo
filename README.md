@@ -32,9 +32,8 @@ To try the tracker locally, run `pnpm preview`, add `localhost` under **Sites**,
 ## Deploy
 
 1. `pnpm --filter @peekaboo/api exec wrangler login`
-2. `pnpm --filter @peekaboo/api exec wrangler d1 create peekaboo`, then paste the printed id into `database_id` in `apps/api/wrangler.jsonc`
-3. `pnpm run deploy`
-4. `pnpm --filter @peekaboo/api exec wrangler secret put DASH_PASSWORD`. Use a long random one. Until it is set, the dashboard refuses everyone.
+2. `pnpm run deploy`. The first run creates the database; every run applies new migrations.
+3. `pnpm --filter @peekaboo/api exec wrangler secret put DASH_PASSWORD`. Use a long random one. Until it is set, the dashboard refuses everyone.
 
 Open the Worker's URL, sign in with any username and that password, and add your sites under **Sites**. Then add this to every page you want to track:
 

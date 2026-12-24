@@ -12,7 +12,7 @@
     "dev": "mkdir -p ../web/out && wrangler dev --port 8787",
     "migrate": "wrangler d1 migrations apply DB --local",
     "seed": "node scripts/seed.ts",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
