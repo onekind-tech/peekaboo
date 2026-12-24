@@ -8,15 +8,19 @@ import { Report } from '@/components/overview/report';
 import { DidNotLoad, StateMessage } from '@/components/stats/state-message';
 import { Text } from '@/components/ui/text';
 import { useView } from '@/hooks/use-view';
+import { GITHUB_URL } from '@/lib/links';
 import { RANGE_LABELS } from '@/lib/ranges';
+import { cn } from '@/lib/utils';
 import { usePublicStats } from '@onekind/peekaboo-api-client/react';
 import { Format } from '@onekind/peekaboo-shared';
-import Link from 'next/link';
 
 export function PublicDashboard() {
   const view = useView();
   const range = view.period.range === 'custom' ? '30d' : view.period.range;
-  const { data, error, isPending, refetch } = usePublicStats(view.param('id'), range);
+  const { data, error, isPending, isPlaceholderData, refetch } = usePublicStats(
+    view.param('id'),
+    range,
+  );
   const closed = error && error.status < 500 && error.status !== 429 && error.status !== 0;
 
   return (
@@ -52,7 +56,14 @@ export function PublicDashboard() {
         ) : isPending ? (
           <OverviewSkeleton />
         ) : data.stats.current.visitors ? (
-          <Report stats={data.stats} events={data.events} rangeLabel={RANGE_LABELS[range]} />
+          <div
+            className={cn(
+              'flex flex-col gap-5 transition-opacity desk:gap-6',
+              isPlaceholderData && 'opacity-50 delay-200',
+            )}
+          >
+            <Report stats={data.stats} events={data.events} rangeLabel={RANGE_LABELS[range]} />
+          </div>
         ) : (
           <StateMessage eyes={{ state: 'shut' }} title="No visits yet">
             Nothing was recorded for {data.host} in this period.
@@ -62,13 +73,13 @@ export function PublicDashboard() {
           Days are in UTC. No cookies are used, so someone who returns on another day counts as a
           new visitor.
         </Text>
-        <Link
-          href="/"
+        <a
+          href={GITHUB_URL}
           className="inline-flex items-center gap-2 self-start font-medium text-muted-foreground hover:underline"
         >
           <LogoMark size={20} />
           Powered by Peekaboo
-        </Link>
+        </a>
       </main>
     </div>
   );

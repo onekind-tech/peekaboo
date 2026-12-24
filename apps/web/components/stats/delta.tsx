@@ -20,7 +20,7 @@ export function Delta({
 }: DeltaProps) {
   if (!change) {
     return (
-      <Text variant="note" tone="muted" className="font-medium whitespace-nowrap">
+      <Text variant="note" tone="muted" className="font-medium desk:whitespace-nowrap">
         {change === null ? 'No earlier period' : 'No change'}
       </Text>
     );

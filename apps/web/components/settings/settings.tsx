@@ -3,17 +3,12 @@
 import { CodeBlock } from '@/components/common/code-block';
 import { CopyButton } from '@/components/common/copy-button';
 import { ErrorText } from '@/components/common/error-text';
+import { SelectMenu } from '@/components/common/select-menu';
 import { ConfirmDialog } from '@/components/settings/confirm-dialog';
+import { Loading } from '@/components/stats/loading';
 import { DidNotLoad } from '@/components/stats/state-message';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
@@ -42,7 +37,13 @@ export function Settings() {
   const sites = useSites();
   const site = sites.data?.find((s) => s.host === host);
   if (sites.isError) return <DidNotLoad onRetry={() => void sites.refetch()} />;
-  if (!site) return <Skeleton role="status" aria-label="Loading" className="h-100 rounded-sm" />;
+  if (!site) {
+    return (
+      <Loading>
+        <Skeleton className="h-100 rounded-sm" />
+      </Loading>
+    );
+  }
   return (
     <div key={host}>
       <ScriptTag host={host} />
@@ -203,25 +204,12 @@ function Export({ host }: { host: string }) {
       about="One row per day, page, source, country and device. Days are in UTC."
     >
       <div className="flex flex-wrap gap-2">
-        <Select
-          items={EXPORT_RANGES.map((value) => ({ value, label: RANGE_LABELS[value] }))}
+        <SelectMenu
+          label="Period to export"
+          options={EXPORT_RANGES.map((value) => ({ value, label: RANGE_LABELS[value] }))}
           value={range}
-          onValueChange={(next) => next && setRange(next)}
-        >
-          <SelectTrigger
-            aria-label="Period to export"
-            className="w-40 rounded-md bg-background text-base focus-visible:ring-0 dark:bg-background data-[size=default]:h-11 desk:data-[size=default]:h-9"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            {EXPORT_RANGES.map((value) => (
-              <SelectItem key={value} value={value} className="min-h-11 text-base desk:min-h-9">
-                {RANGE_LABELS[value]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={setRange}
+        />
         <a
           href={`/v1/stats/export?${new URLSearchParams({ site: host, range })}`}
           download

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-How to work in this repo. What the product is and how to run it live in `README.md`; this file is the rules.
+How to work in this repo. What the product is lives in `README.md`, how to run it in `docs/development.md`; this file is the rules.
 
 ## Layout
 
@@ -8,6 +8,7 @@ How to work in this repo. What the product is and how to run it live in `README.
 apps/
   api/   Hono on a Cloudflare Worker; also serves the exported dashboard
   web/   Next.js dashboard (static export)
+  homepage/  the product page; deployed on its own, never shipped to people who install Peekaboo
 packages/
   contracts/   types and constants used by both the api and the dashboard
   shared/      pure helpers (time, formatting) with no dependencies

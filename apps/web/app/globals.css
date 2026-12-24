@@ -24,6 +24,69 @@
   --text-xl: 20px;
   --text-xl--line-height: 28px;
 
+  --animate-blink: blink 5s infinite;
+  --animate-glance: glance 6s ease-in-out infinite;
+  --animate-search: glance 1.6s ease-in-out infinite;
+  --animate-peek: peek 2.6s ease-in-out infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  --animate-late: late 0.2s 0.4s both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes glance {
+    0%,
+    35%,
+    100% {
+      transform: none;
+    }
+    45%,
+    60% {
+      transform: translateX(14%);
+    }
+    70%,
+    88% {
+      transform: translateX(-8%);
+    }
+  }
+  @keyframes peek {
+    0%,
+    100% {
+      transform: translateY(100%);
+    }
+    20%,
+    80% {
+      transform: none;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes late {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 1px var(--glow));
+    }
+    50% {
+      filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 9px var(--glow));
+    }
+  }
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;

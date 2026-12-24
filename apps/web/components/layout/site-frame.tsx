@@ -50,7 +50,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           {stats.data && (
             <>
               <span className="max-desk:hidden">
-                <OnlineEyes />
+                <OnlineEyes glowing={stats.data.online > 0} />
               </span>
               {Format.count(stats.data.online)} online now
             </>
@@ -62,7 +62,12 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </header>
       <main className="flex flex-1 flex-col">
         {current !== 'settings' && <FilterBar />}
-        <div className="shell flex flex-1 flex-col gap-5 pt-4 pb-6 desk:gap-6 desk:pt-6 desk:pb-7">
+        <div
+          className={cn(
+            'shell flex flex-1 flex-col gap-5 pt-4 pb-6 transition-opacity desk:gap-6 desk:pt-6 desk:pb-7',
+            stats.isPlaceholderData && 'opacity-50 delay-200',
+          )}
+        >
           {children}
           <Text as="p" variant="note" tone="muted" className="mt-auto pt-2">
             Days are in UTC. No cookies are used, so someone who returns on another day counts as a

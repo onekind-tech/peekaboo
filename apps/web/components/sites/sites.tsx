@@ -1,8 +1,10 @@
 'use client';
 
 import { SearchInput } from '@/components/common/search-input';
+import { SelectMenu } from '@/components/common/select-menu';
 import { PlainFrame } from '@/components/layout/plain-frame';
 import { changeOf, Delta } from '@/components/stats/delta';
+import { Loading } from '@/components/stats/loading';
 import { Sparkline } from '@/components/stats/sparkline';
 import { DidNotLoad, StateMessage } from '@/components/stats/state-message';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -15,6 +17,11 @@ import { Format } from '@onekind/peekaboo-shared';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+
+const SORT_OPTIONS = [
+  { value: 'visitors', label: 'Most visitors' },
+  { value: 'name', label: 'Name' },
+];
 
 const hrefOf = (host: string) => `/overview?${new URLSearchParams({ site: host })}`;
 
@@ -80,15 +87,12 @@ function SiteList({ sites }: { sites: SiteStatsView[] }) {
         {sites.length > 1 && (
           <>
             <SearchInput label="Search sites" value={search} onChange={find} />
-            <select
-              aria-label="Sort sites"
-              className="h-11 rounded-md border border-input bg-background px-3 max-desk:text-[16px] desk:h-9"
+            <SelectMenu
+              label="Sort sites"
+              options={SORT_OPTIONS}
               value={sort}
-              onChange={(event) => setParam('sort', event.target.value)}
-            >
-              <option value="visitors">Most visitors</option>
-              <option value="name">Name</option>
-            </select>
+              onChange={(next) => setParam('sort', next)}
+            />
           </>
         )}
         <AddSite />
@@ -153,7 +157,7 @@ const SiteRows = ({ sites }: { sites: SiteStatsView[] }) => (
               {Format.count(site.visitors)}
               <span className="sr-only"> visitors</span>
             </span>
-            <span className="flex justify-end max-desk:col-start-3 max-desk:row-span-2 max-desk:row-start-1">
+            <span className="flex justify-end text-right max-desk:col-start-3 max-desk:row-span-2 max-desk:row-start-1">
               <SiteDelta site={site} />
             </span>
           </Link>
@@ -187,10 +191,10 @@ const OnlySite = ({ site }: { site: SiteStatsView }) => (
 );
 
 const SitesSkeleton = () => (
-  <div role="status" aria-label="Loading" className="flex flex-col gap-6">
+  <Loading className="gap-6">
     <Skeleton className="h-12 w-60 rounded-sm" />
     {Array.from({ length: 6 }, (_, i) => (
       <Skeleton key={i} className="h-8 rounded-sm" />
     ))}
-  </div>
+  </Loading>
 );

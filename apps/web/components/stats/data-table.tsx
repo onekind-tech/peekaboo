@@ -1,3 +1,4 @@
+import { Loading } from '@/components/stats/loading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TableCell, TableHead } from '@/components/ui/table';
 import { Text } from '@/components/ui/text';
@@ -68,7 +69,7 @@ export function BarCell({ label, icon, bar, href, onPick }: BarCellProps) {
 const WIDTHS = ['w-3/4', 'w-[56%]', 'w-[63%]', 'w-[42%]', 'w-[48%]'];
 
 export const TableSkeleton = () => (
-  <div role="status" aria-label="Loading" className="flex flex-col gap-3.5">
+  <Loading className="gap-3.5">
     <Skeleton className="h-9 w-65 max-w-full rounded-sm" />
     {[...WIDTHS, ...WIDTHS].map((width, i) => (
       <div key={i} className="flex justify-between">
@@ -76,5 +77,5 @@ export const TableSkeleton = () => (
         <Skeleton className="h-8 w-[12%] rounded-sm" />
       </div>
     ))}
-  </div>
+  </Loading>
 );
