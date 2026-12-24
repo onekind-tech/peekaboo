@@ -10,6 +10,7 @@ export const RequestPublicQueryDto = z.object({ range: z.enum(PRESET_RANGES).def
 export interface ResponsePublicDto {
   host: string;
   updatedAt: number;
+  timezone: string;
   stats: Omit<ResponseStatsDto, 'online'>;
   events: ResponseEventDto[];
 }

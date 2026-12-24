@@ -4,7 +4,10 @@ import {
   bucketOf,
   inBothPeriods,
   inPeriod,
+  isCurrent,
+  isFiltered,
   matchedHits,
+  wallOf,
   type StatsScope,
 } from '../../stats/visits.ts';
 
@@ -51,12 +54,13 @@ export class EventRepository {
   }
 
   series(scope: StatsScope, name: string): Promise<EventBucket[]> {
+    const wall = wallOf(scope.period);
     return this.db.all<EventBucket>(sql`
-      SELECT ts >= ${scope.period.start} AS isCurrent,
+      SELECT ${isCurrent(scope.period)} AS isCurrent,
         CASE
           WHEN d.value = 'total' THEN NULL
-          WHEN ts >= ${scope.period.start} THEN ${bucketOf(scope.period)}
-          ELSE ${bucketOf(scope.period, true)}
+          WHEN ${isCurrent(scope.period)} THEN ${bucketOf(scope.period, wall)}
+          ELSE ${bucketOf(scope.period, wall, true)}
         END AS bucket,
         COUNT(DISTINCT visitor) AS visitors, COUNT(*) AS count
       FROM events, json_each('["total","bucket"]') AS d
@@ -77,12 +81,11 @@ export class EventRepository {
 
   // Filters pick visitors by the pages they viewed, since an event has no source itself.
   private matching(scope: StatsScope, previous = false): SQL | undefined {
-    const { site, period, filters } = scope;
-    const filtered = Object.values(filters).some((value) => value !== undefined);
+    const { site, period } = scope;
     return and(
       eq(events.site, site),
       previous ? inBothPeriods(period) : inPeriod(period),
-      filtered
+      isFiltered(scope)
         ? sql`${events.visitor} IN (WITH ${matchedHits(scope, [], previous)} SELECT visitor FROM matched)`
         : undefined,
     );

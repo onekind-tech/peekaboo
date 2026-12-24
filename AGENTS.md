@@ -49,7 +49,7 @@ routes.ts           every route, one table
 - Errors come from per-domain factories in `errors.ts`, built on `internal/errors.ts`. `findOptionalX` returns `undefined`.
 - D1 has no interactive transactions. Writes that belong together go in one `db.batch` in the repository.
 - New endpoint: DTO, repository, service, handler, `bootstrap.ts`, `routes.ts` (`auth` unless public), then a hook in `api-client/src/react.ts`.
-- Schema change: edit `packages/db/src/models`, run `pnpm db:generate`, read the SQL. `hits` and `events` are `WITHOUT ROWID`, which Drizzle cannot express, so a migration that recreates them must add that by hand.
+- Schema change: edit `packages/db/src/models`, run `pnpm db:generate`, read the SQL. `hits`, `events` and `daily` are `WITHOUT ROWID`, which Drizzle cannot express, so a migration that recreates them must add that by hand.
 
 ## Dashboard (`apps/web`)
 

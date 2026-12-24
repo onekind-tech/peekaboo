@@ -17,19 +17,39 @@ const VISIT_GAP_MS = 30 * Time.MINUTE;
 // from its first hit that has a source.
 const ARRIVAL = new Set<Dimension>(['source', 'referrer', ...UTM_TAGS]);
 
-// A hit of the previous period falls into the bucket it is compared with.
-export function bucketOf({ start, previousStart, unit }: Period, previous = false): SQL {
-  const at = previous ? sql`(ts + ${start - previousStart})` : sql`ts`;
+export const isFiltered = ({ filters }: StatsScope): boolean =>
+  Object.values(filters).some((value) => value !== undefined);
+
+// The wall time of a row, from its ts.
+export function wallOf({ clock, start, end, previousStart }: Period): SQL {
+  const from = clock.toMoment(Math.min(previousStart, start));
+  const offsets = clock.offsets(from, clock.toMoment(end));
+  const last = offsets.pop()?.offset ?? 0;
+  if (!offsets.length) return sql.raw(`(ts + ${last})`);
+  const cases = offsets.map(({ offset, until }) => `WHEN ts < ${until} THEN ts + ${offset}`);
+  return sql.raw(`(CASE ${cases.join(' ')} ELSE ts + ${last} END)`);
+}
+
+// The bucket of a wall time. One of the previous period falls into the bucket it is compared with.
+export function bucketOf(period: Period, wall: SQL, previous = false): SQL {
+  const { start, previousStart, unit } = period;
+  const at = previous ? sql`(${wall} + ${start - previousStart})` : wall;
   if (unit !== 'month') return sql`CAST((${at} - ${start}) / ${stepOf(unit)} AS INTEGER)`;
   const part = (name: SQL) => sql`CAST(strftime(${name}, ${at} / 1000, 'unixepoch') AS INTEGER)`;
   return sql`CAST(${part(sql`'%Y'`)} * 12 + ${part(sql`'%m'`)} - 1 - ${monthOf(start)} AS INTEGER)`;
 }
 
-export const inPeriod = ({ start, end }: Period): SQL => sql`ts >= ${start} AND ts < ${end}`;
+export const inPeriod = ({ clock, start, end }: Period): SQL =>
+  sql`ts >= ${clock.toMoment(start)} AND ts < ${clock.toMoment(end)}`;
+
+export const isCurrent = ({ clock, start }: Period): SQL => sql`ts >= ${clock.toMoment(start)}`;
 
 // The stretch between the end of the previous period and the start of this one is left out.
-export const inBothPeriods = ({ start, end, previousStart, previousEnd }: Period): SQL =>
-  sql`ts >= ${previousStart} AND ts < ${end} AND (ts < ${previousEnd} OR ts >= ${start})`;
+export const inBothPeriods = (period: Period): SQL => {
+  const { clock, end, previousStart, previousEnd } = period;
+  return sql`ts >= ${clock.toMoment(previousStart)} AND ts < ${clock.toMoment(end)}
+    AND (ts < ${clock.toMoment(previousEnd)} OR ${isCurrent(period)})`;
+};
 
 const firstInVisit = (column: SQL, order: SQL): SQL =>
   sql`FIRST_VALUE(${column}) OVER (PARTITION BY visitor, visit ORDER BY ${order})`;
@@ -44,8 +64,8 @@ function valueOf(dimension: Dimension): SQL {
 
 // Common table expressions ending in "matched": the hits that pass the filters, with their visit.
 // A visit ends after 30 idle minutes.
-// Known limit: scans the raw hits of the period on every load. Add a daily rollup when range x
-// traffic nears D1's rows-read quota.
+// Known limit: reads each hit of the period many times over, so only today, short ranges and filters
+// use it. Everything else adds up finished days.
 export function matchedHits(
   { site, period, filters }: StatsScope,
   dimensions: readonly Dimension[],
@@ -60,13 +80,21 @@ export function matchedHits(
       SELECT visitor FROM events WHERE site = ${site} AND name = ${filters.event} AND ${within})`);
   }
 
+  // One read per period, so the days between them are skipped.
+  const { previousStart, previousEnd } = period;
+  const stretches = previous
+    ? [inPeriod({ ...period, start: previousStart, end: previousEnd }), inPeriod(period)]
+    : [inPeriod(period)];
+  const hits = stretches.map(
+    (stretch) => sql`SELECT * FROM hits WHERE site = ${site} AND ${stretch}`,
+  );
+
   return sql`
     numbered AS (
       SELECT *, SUM(fresh) OVER (PARTITION BY visitor ORDER BY ts) AS visit FROM (
         SELECT *,
           ts - LAG(ts, 1, 0) OVER (PARTITION BY visitor ORDER BY ts) > ${VISIT_GAP_MS} AS fresh
-        FROM hits
-        WHERE site = ${site} AND ${within}
+        FROM (${sql.join(hits, sql` UNION ALL `)})
       )
     ),
     visits AS (
@@ -77,7 +105,7 @@ export function matchedHits(
       FROM numbered WINDOW w AS (PARTITION BY visitor, visit)
     ),
     matched AS (
-      SELECT *, ts >= ${period.start} AS is_current,
+      SELECT *, ${isCurrent(period)} AS is_current,
         ROW_NUMBER() OVER (PARTITION BY visitor, visit ORDER BY ts) = 1 AS is_head
       FROM visits WHERE 1${sql.join(conditions)}
     )`;

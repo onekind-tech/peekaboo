@@ -19,6 +19,9 @@ const keepWithin =
   <T>(data: T | undefined, query?: Pick<Query, 'queryKey'>): T | undefined =>
     query?.queryKey[1] === site ? data : undefined;
 
+export const useSettings = () =>
+  useQuery({ queryKey: queryKeys.settings(), queryFn: () => api.call(api.rpc.v1.settings.$get()) });
+
 export const useSites = () =>
   useQuery({ queryKey: queryKeys.sites(), queryFn: () => api.call(api.rpc.v1.sites.$get()) });
 
@@ -95,6 +98,11 @@ export const useSignIn = () =>
 
 export const useSignOut = () =>
   useMutation({ mutationFn: () => api.call(api.rpc.v1.session.$delete()) });
+
+export const useSetTimezone = () =>
+  useChange((timezone: string) =>
+    api.call(api.rpc.v1.settings.timezone.$put({ json: { timezone } })),
+  );
 
 export const useAddSite = () =>
   useChange((host: string) => api.call(api.rpc.v1.sites.$post({ json: { host } })));

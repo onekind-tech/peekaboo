@@ -19,7 +19,7 @@ It opens the Cloudflare login, creates the Worker and its database, and asks you
 
 ## Set up a site
 
-1. Open the address the installer printed and sign in.
+1. Open the address the installer printed and sign in. Choose your timezone the first time.
 2. Choose **Add site** and enter your domain.
 3. Paste the tag it shows you into the head of every page:
 

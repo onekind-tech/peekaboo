@@ -26,7 +26,8 @@ const env: Bindings = {
   DASH_PASSWORD: PASSWORD,
 };
 const db = createDatabase(env.DB);
-const server = buildServer(bootstrap(env));
+const app = bootstrap(env);
+const server = buildServer(app);
 
 const send = (
   method: string,
@@ -111,6 +112,8 @@ beforeEach(async () => {
   await db.delete(schema.goals);
   await db.delete(schema.events);
   await db.delete(schema.hits);
+  await db.delete(schema.daily);
+  await send('PUT', '/v1/settings/timezone', { timezone: 'UTC' });
   await db.delete(schema.sites);
   await db.insert(schema.sites).values([{ host: 'example.com' }, { host: 'other.com' }]);
 });
@@ -540,6 +543,71 @@ test('the export has a row per day, page, source, country and device, and no for
       `"2026-02-03","/a""b","'=1+1","US","Desktop","2","2"\r\n`,
   );
   expect((await get(path, {})).status).toBe(401);
+});
+
+test('stored days give the same numbers as the raw hits', async () => {
+  const today = Math.floor(Date.now() / Time.DAY) * Time.DAY;
+  const cities = ['Paris', 'Austin'];
+  for (let i = 0; i < 160; i++) {
+    const day = today - (i % 16) * Time.DAY;
+    const ts = i % 16 === 0 ? Date.now() - 1000 - i : day + i * 8 * Time.MINUTE;
+    await insert(ts, `${day}-${i % 5}`, `/${i % 7}`, ['', 'ads', 'google.com'][i % 3], {
+      utm_source: i % 3 === 1 ? 'ads' : '',
+      city: cities[i % 2],
+      country: i % 4 ? 'US' : 'FR',
+    });
+  }
+  // A filter that everyone passes makes the API read the raw hits.
+  const everyone = 'browser=Chrome';
+  for (const range of ['7d', '30d', '12mo', 'all']) {
+    expect(await stats(`range=${range}`)).toEqual(await stats(`range=${range}&${everyone}`));
+  }
+  for (const by of ['path', 'entry', 'exit', 'source', 'utm_source', 'city', 'device']) {
+    const path = `/v1/stats/breakdown?site=example.com&range=7d&by=${by}`;
+    const rows = await read<ResponseBreakdownDto>(path);
+    expect(rows.total).toBeGreaterThan(0);
+    expect(rows).toEqual(await read(`${path}&${everyone}`));
+  }
+  const stored = await db.select().from(schema.daily);
+  expect(new Set(stored.map((row) => row.day)).size).toBe(15);
+});
+
+test('days start at midnight in the chosen timezone, also when the clocks change', async () => {
+  const choose = (timezone: string) => send('PUT', '/v1/settings/timezone', { timezone });
+  const views = async (query: string) => (await stats(query)).series.map((p) => p.views);
+
+  expect((await choose('Mars/Base')).status).toBe(400);
+  expect((await send('PUT', '/v1/settings/timezone', { timezone: 'UTC' }, {})).status).toBe(401);
+
+  // New York moved its clocks forward on 8 March 2026, so that day starts at 5:00 UTC, the next at 4:00.
+  const midnight = [Date.UTC(2026, 2, 8, 5), Date.UTC(2026, 2, 9, 4)] as const;
+  await insert(midnight[0] - 1, 'a');
+  await insert(midnight[0], 'b');
+  await insert(midnight[1] - 1, 'c');
+  await insert(midnight[1], 'd');
+  const march = 'range=custom&from=2026-03-07&to=2026-03-10';
+  expect(await views(march)).toEqual([0, 2, 2, 0]);
+
+  expect((await choose('America/New_York')).status).toBe(204);
+  expect(await read('/v1/settings')).toEqual({ timezone: 'America/New_York' });
+  expect(await views(march)).toEqual([1, 2, 1, 0]);
+  expect(await views(`${march}&browser=Chrome`)).toEqual([1, 2, 1, 0]);
+  const [first] = (await stats(march)).series;
+  expect(first?.ts).toBe(Date.UTC(2026, 2, 7));
+  const csv = await (await get(`/v1/stats/export?site=example.com&${march}`)).text();
+  expect(csv.match(/2026-03-\d\d/g)).toEqual(['2026-03-07', '2026-03-08', '2026-03-09']);
+});
+
+test('the scheduled run stores finished days, but not today', async () => {
+  const today = Math.floor(Date.now() / Time.DAY) * Time.DAY;
+  await insert(today - Time.DAY, 'a');
+  await insert(today, 'b');
+  await app.statsService.rollUp();
+  await app.statsService.rollUp();
+  const stored = await db.select().from(schema.daily);
+  expect(stored.filter((row) => row.dim === 'total')).toMatchObject([
+    { day: today - Time.DAY, visitors: 1, views: 1 },
+  ]);
 });
 
 test('the last visit is null until one arrives', async () => {

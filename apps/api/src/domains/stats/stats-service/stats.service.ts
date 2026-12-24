@@ -13,10 +13,11 @@ import {
   type ResponseSiteStatsDto,
   type ResponseStatsDto,
 } from '../../../shared/dto/stats.dto.ts';
+import type { SettingsService } from '../../settings/settings-service/settings.service.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';
-import { periodOf, seriesOf } from '../period.ts';
+import { dayOf, periodOf, seriesOf } from '../period.ts';
 import type { StatsRepository } from '../stats-repository/stats.repository.ts';
-import type { StatsScope } from '../visits.ts';
+import { isFiltered, type StatsScope } from '../visits.ts';
 
 const ONLINE_MS = 5 * Time.MINUTE;
 
@@ -24,19 +25,21 @@ export class StatsService {
   constructor(
     private readonly statsRepository: StatsRepository,
     private readonly sitesService: SitesService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   async scopeOf({ site, range, from, to, ...filters }: RequestStatsQueryDto): Promise<StatsScope> {
     await this.sitesService.requireSite(site);
+    const clock = await this.settingsService.clock();
     const now = Date.now();
     const first = range === 'all' ? await this.statsRepository.firstHitAt(site) : null;
-    return { site, period: periodOf({ range, from, to }, now, first ?? now), filters };
+    return { site, period: periodOf({ range, from, to }, clock, now, first ?? now), filters };
   }
 
   async get(query: RequestStatsQueryDto): Promise<ResponseStatsDto> {
     const scope = await this.scopeOf(query);
     const [groups, online] = await Promise.all([
-      this.statsRepository.groups(scope),
+      this.groups(scope),
       this.statsRepository.online(scope.site, Date.now() - ONLINE_MS),
     ]);
 
@@ -71,9 +74,39 @@ export class StatsService {
   async breakdown(query: RequestBreakdownQueryDto): Promise<ResponseBreakdownDto> {
     const { by, search, sort, limit, offset, ...stats } = query;
     const scope = await this.scopeOf(stats);
+    const page = { by, search, sort, limit, offset };
+    const today = await this.finishedDays(scope);
     return toResponseBreakdownDto(
-      await this.statsRepository.breakdown(scope, { by, search, sort, limit, offset }),
+      today === undefined
+        ? await this.statsRepository.breakdown(scope, page)
+        : await this.statsRepository.breakdownByDay(scope, today, page),
     );
+  }
+
+  // Runs every hour and has work to do once a day is over. A dashboard opened before that, or after
+  // a missed run, catches up itself.
+  async rollUp(): Promise<void> {
+    const clock = await this.settingsService.clock();
+    const today = dayOf(clock.toWall(Date.now()));
+    for (const { host } of await this.sitesService.list()) {
+      await this.statsRepository.rollUp(host, today, clock);
+    }
+  }
+
+  private async groups(scope: StatsScope) {
+    const today = await this.finishedDays(scope);
+    return today === undefined
+      ? this.statsRepository.groups(scope)
+      : this.statsRepository.groupsByDay(scope, today);
+  }
+
+  // The start of today once all days before it are stored, or nothing if the scope needs raw hits.
+  private async finishedDays(scope: StatsScope): Promise<number | undefined> {
+    if (scope.period.unit === 'hour' || isFiltered(scope)) return undefined;
+    const { clock } = scope.period;
+    const today = dayOf(clock.toWall(Date.now()));
+    await this.statsRepository.rollUp(scope.site, today, clock);
+    return today;
   }
 
   async export(query: RequestStatsQueryDto): Promise<string> {
@@ -87,7 +120,7 @@ export class StatsService {
 
   async sites(): Promise<ResponseSiteStatsDto[]> {
     const now = Date.now();
-    const period = periodOf({ range: '24h' }, now, now);
+    const period = periodOf({ range: '24h' }, await this.settingsService.clock(), now, now);
     const [sites, lastHits, activity] = await Promise.all([
       this.sitesService.list(),
       this.statsRepository.lastHits(),

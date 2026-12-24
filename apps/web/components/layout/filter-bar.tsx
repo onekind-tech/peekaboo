@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Text } from '@/components/ui/text';
+import { useTimezone } from '@/hooks/use-timezone';
 import { useView } from '@/hooks/use-view';
 import { FILTER_KINDS, FILTER_LABELS, valueLabel, type FilterKind } from '@/lib/dimensions';
 import { useBreakdown, useEvents } from '@onekind/peekaboo-api-client/react';
@@ -22,7 +23,7 @@ export function FilterBar() {
   const { filters, removeFilter, clearFilters } = useView();
   return (
     <div className="shell flex flex-wrap items-center gap-2 border-b py-2 desk:min-h-[61px] desk:py-3">
-      <RangePicker />
+      <RangePicker timezone={useTimezone()} />
       <AddFilter />
       {filters.map(({ kind, value }) => {
         const label = valueLabel(kind, value);

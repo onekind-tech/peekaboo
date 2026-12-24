@@ -5,6 +5,7 @@ import {
   type Dimension,
   type TopDimension,
 } from '@onekind/peekaboo-contracts';
+import { Time } from '@onekind/peekaboo-shared';
 import { z } from 'zod';
 import type { Unit } from '../../domains/stats/period.ts';
 import type {
@@ -22,7 +23,7 @@ const filters = Object.fromEntries(DIMENSIONS.map((d) => [d, Filter])) as Record
 
 const query = {
   range: z.enum(RANGES).default('7d'),
-  // UTC days, both included, read only for a custom range.
+  // Days in the chosen timezone, both included, read only for a custom range.
   from: Day.optional(),
   to: Day.optional(),
   // An empty source is direct traffic, so a filter left out differs from an empty one.
@@ -30,9 +31,13 @@ const query = {
   event: Filter,
 };
 
+// Some timezones are up to 14 hours ahead, so tomorrow in UTC may already be today.
 const customIsValid = ({ range, from, to }: { range: string; from?: string; to?: string }) =>
   range !== 'custom' ||
-  (from !== undefined && to !== undefined && from <= to && Date.parse(from) <= Date.now());
+  (from !== undefined &&
+    to !== undefined &&
+    from <= to &&
+    Date.parse(from) <= Date.now() + Time.DAY);
 const INVALID = 'A custom range needs from and to, in that order, starting no later than today';
 
 const site = z.string().min(1);
@@ -69,6 +74,7 @@ export interface ResponseStatsTotalsDto {
 }
 
 export interface ResponseStatsPointDto extends ResponseStatsTotalsDto {
+  // A wall time of the chosen timezone, to be shown as if it were UTC.
   ts: number;
 }
 

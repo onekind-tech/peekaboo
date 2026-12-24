@@ -17,6 +17,9 @@ export function buildRoutes({ handlers: h }: App) {
 
     .get('/v1/public/:publicId', open, ...h.publicHandlers.get)
 
+    .get('/v1/settings', auth, ...h.settingsHandlers.get)
+    .put('/v1/settings/timezone', auth, ...h.settingsHandlers.setTimezone)
+
     .get('/v1/sites', auth, ...h.siteHandlers.list)
     .post('/v1/sites', auth, csrf(), ...h.siteHandlers.add)
     .delete('/v1/sites/:host', auth, ...h.siteHandlers.remove)

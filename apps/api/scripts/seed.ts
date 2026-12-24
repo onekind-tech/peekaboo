@@ -79,6 +79,7 @@ await env.DB.batch([
   env.DB.prepare("INSERT OR IGNORE INTO sites (host) VALUES ('localhost')"),
   env.DB.prepare("DELETE FROM hits WHERE visitor LIKE 'seed-%'"),
   env.DB.prepare("DELETE FROM events WHERE visitor LIKE 'seed-%'"),
+  env.DB.prepare("DELETE FROM daily WHERE site = 'localhost'"),
 ]);
 const rows = [...hits, ...events];
 for (let i = 0; i < rows.length; i += 500) await env.DB.batch(rows.slice(i, i + 500));

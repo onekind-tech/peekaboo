@@ -7,20 +7,25 @@ import { useView } from '@/hooks/use-view';
 import { RANGE_LABELS, rangeDates, rangeLabel, type Period } from '@/lib/ranges';
 import { cn } from '@/lib/utils';
 import { PRESET_RANGES } from '@onekind/peekaboo-contracts';
-import { Format } from '@onekind/peekaboo-shared';
+import { Clock, Format } from '@onekind/peekaboo-shared';
 import { CalendarIcon, ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-// The calendar works in local dates. These stand for the UTC day with the same name.
-const utcToday = () => {
-  const now = new Date();
+// The calendar works in the browser's dates. This one has the same name as today in the timezone.
+const todayIn = (timezone: string) => {
+  const now = new Date(new Clock(timezone).toWall(Date.now()));
   return new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayLabel = (d: Date) => Format.utcDay(Date.parse(isoDay(d)));
 
-export function RangePicker({ presetsOnly = false }: { presetsOnly?: boolean }) {
+interface RangePickerProps {
+  timezone: string;
+  presetsOnly?: boolean;
+}
+
+export function RangePicker({ timezone, presetsOnly = false }: RangePickerProps) {
   const { period, setPeriod } = useView();
   const [open, setOpen] = useState(false);
   const choose = (next: Period) => {
@@ -33,7 +38,7 @@ export function RangePicker({ presetsOnly = false }: { presetsOnly?: boolean }) 
         <CalendarIcon />
         {rangeLabel(period)}
         <Text tone="muted" className="font-normal max-desk:hidden">
-          {rangeDates(period)}
+          {rangeDates(period, timezone)}
         </Text>
         <ChevronDownIcon />
       </PopoverTrigger>
@@ -55,16 +60,21 @@ export function RangePicker({ presetsOnly = false }: { presetsOnly?: boolean }) 
             </button>
           ))}
         </div>
-        {!presetsOnly && <CustomRange onApply={choose} />}
+        {!presetsOnly && <CustomRange timezone={timezone} onApply={choose} />}
       </PopoverContent>
     </Popover>
   );
 }
 
-function CustomRange({ onApply }: { onApply: (period: Period) => void }) {
+interface CustomRangeProps {
+  timezone: string;
+  onApply: (period: Period) => void;
+}
+
+function CustomRange({ timezone, onApply }: CustomRangeProps) {
   const [from, setFrom] = useState<Date>();
   const [to, setTo] = useState<Date>();
-  const today = utcToday();
+  const today = todayIn(timezone);
 
   const pick = (day: Date) => {
     if (from && !to && day >= from) {
@@ -120,7 +130,7 @@ function CustomRange({ onApply }: { onApply: (period: Period) => void }) {
         </Button>
       </div>
       <Text as="p" variant="caption" tone="muted" className="mt-2">
-        Days are in UTC.
+        Days are in {Format.timezone(timezone)}.
       </Text>
     </div>
   );

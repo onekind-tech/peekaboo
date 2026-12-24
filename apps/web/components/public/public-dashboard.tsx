@@ -21,6 +21,7 @@ export function PublicDashboard() {
     view.param('id'),
     range,
   );
+  const timezone = data?.timezone ?? 'UTC';
   const closed = error && error.status < 500 && error.status !== 429 && error.status !== 0;
 
   return (
@@ -43,7 +44,7 @@ export function PublicDashboard() {
       </header>
       {!closed && (
         <div className="shell border-b py-2 desk:py-3">
-          <RangePicker presetsOnly />
+          <RangePicker presetsOnly timezone={timezone} />
         </div>
       )}
       <main className="shell flex flex-1 flex-col gap-5 pt-4 pb-6 desk:gap-6 desk:pt-6 desk:pb-7">
@@ -70,8 +71,8 @@ export function PublicDashboard() {
           </StateMessage>
         )}
         <Text as="p" variant="note" tone="muted" className="mt-auto pt-2">
-          Days are in UTC. No cookies are used, so someone who returns on another day counts as a
-          new visitor.
+          Days are in {Format.timezone(timezone)}. No cookies are used, so someone who returns on
+          another day counts as a new visitor.
         </Text>
         <a
           href={GITHUB_URL}

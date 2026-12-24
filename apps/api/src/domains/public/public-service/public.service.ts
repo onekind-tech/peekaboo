@@ -2,6 +2,7 @@ import type { PresetRange } from '@onekind/peekaboo-contracts';
 import { Time } from '@onekind/peekaboo-shared';
 import type { ResponsePublicDto } from '../../../shared/dto/public.dto.ts';
 import type { EventsService } from '../../events/events-service/events.service.ts';
+import type { SettingsService } from '../../settings/settings-service/settings.service.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';
 import type { StatsService } from '../../stats/stats-service/stats.service.ts';
 import { PublicErrors } from '../errors.ts';
@@ -17,6 +18,7 @@ export class PublicService {
     private readonly sitesService: SitesService,
     private readonly statsService: StatsService,
     private readonly eventsService: EventsService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   async get(publicId: string, range: PresetRange): Promise<ResponsePublicDto> {
@@ -31,11 +33,12 @@ export class PublicService {
       throw PublicErrors.notReady();
     }
     const query = { site: host, range };
-    const [{ online: _, ...stats }, events] = await Promise.all([
+    const [{ online: _, ...stats }, events, { timezone }] = await Promise.all([
       this.statsService.get(query),
       this.eventsService.list(query),
+      this.settingsService.clock(),
     ]);
-    const fresh = { host, updatedAt: now, stats, events };
+    const fresh = { host, updatedAt: now, timezone, stats, events };
     await this.snapshotRepository.save(host, range, JSON.stringify(fresh), now + freshFor(range));
     return fresh;
   }

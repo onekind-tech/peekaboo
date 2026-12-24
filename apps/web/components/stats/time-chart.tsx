@@ -187,7 +187,7 @@ const PointCard = ({ metric, point }: { metric: Reading; point: Point }) => (
       {metric.label} {metric.format(point.value)}
     </Text>
     <Text variant="note" tone="muted">
-      {point.label} UTC
+      {point.label}
     </Text>
     {point.previous !== undefined && (
       <Text variant="note" tone="muted">

@@ -3,6 +3,7 @@ import type { BreakdownQuery, StatsQuery } from './types.ts';
 
 // The site comes second, so data of one site is never shown while another loads.
 export const queryKeys = {
+  settings: () => ['settings'] as const,
   sites: () => ['sites'] as const,
   siteStats: () => ['sites', 'stats'] as const,
   lastVisit: (site: string) => ['last-visit', site] as const,

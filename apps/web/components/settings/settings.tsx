@@ -5,6 +5,7 @@ import { CopyButton } from '@/components/common/copy-button';
 import { ErrorText } from '@/components/common/error-text';
 import { SelectMenu } from '@/components/common/select-menu';
 import { ConfirmDialog } from '@/components/settings/confirm-dialog';
+import { TimezoneForm } from '@/components/settings/timezone-form';
 import { Loading } from '@/components/stats/loading';
 import { DidNotLoad } from '@/components/stats/state-message';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
+import { useTimezone } from '@/hooks/use-timezone';
 import { useView } from '@/hooks/use-view';
 import { scriptTag } from '@/lib/links';
 import { RANGE_LABELS } from '@/lib/ranges';
@@ -24,6 +26,7 @@ import {
   useRemoveSite,
   useSetGoal,
   useSetPublicLink,
+  useSettings,
   useSites,
 } from '@onekind/peekaboo-api-client/react';
 import type { PresetRange } from '@onekind/peekaboo-contracts';
@@ -50,6 +53,7 @@ export function Settings() {
       <Goals host={host} />
       <PublicLink site={site} />
       <Export host={host} />
+      <Timezone />
       <DangerZone host={host} />
     </div>
   );
@@ -70,13 +74,17 @@ const Section = (props: { title: string; about: string; children: ReactNode }) =
 );
 
 const Line = (props: { title: string; about: string; children: ReactNode }) => (
-  <div className="flex w-full items-center justify-between gap-4 border-b border-grid py-3">
+  <div className="flex w-full items-center justify-between gap-4 border-b border-grid py-4 first:pt-0 last:border-b-0 last:pb-0">
     <span className="flex min-w-0 flex-col">
       <Text className="font-semibold break-words">{props.title}</Text>
       <Text tone="muted">{props.about}</Text>
     </span>
     {props.children}
   </div>
+);
+
+const Lines = ({ children }: { children: ReactNode }) => (
+  <div className="w-full empty:hidden">{children}</div>
 );
 
 function ScriptTag({ host }: { host: string }) {
@@ -109,24 +117,26 @@ function Goals({ host }: { host: string }) {
       title="Goals"
       about="Events you count as a success. They are marked on the Events page."
     >
-      {events.data
-        ?.filter((event) => event.goal)
-        .map(({ name, visitors }) => (
-          <Line
-            key={name}
-            title={name}
-            about={`${Format.count(visitors)} ${visitors === 1 ? 'visitor' : 'visitors'} in the last 30 days`}
-          >
-            <Button
-              variant="outline"
-              aria-label={`Remove goal ${name}`}
-              disabled={setGoal.isPending}
-              onClick={() => setGoal.mutate({ name, on: false })}
+      <Lines>
+        {events.data
+          ?.filter((event) => event.goal)
+          .map(({ name, visitors }) => (
+            <Line
+              key={name}
+              title={name}
+              about={`${Format.count(visitors)} ${visitors === 1 ? 'visitor' : 'visitors'} in the last 30 days`}
             >
-              Remove
-            </Button>
-          </Line>
-        ))}
+              <Button
+                variant="outline"
+                aria-label={`Remove goal ${name}`}
+                disabled={setGoal.isPending}
+                onClick={() => setGoal.mutate({ name, on: false })}
+              >
+                Remove
+              </Button>
+            </Line>
+          ))}
+      </Lines>
       <form
         ref={form}
         className="flex w-full flex-wrap gap-2"
@@ -194,14 +204,31 @@ function PublicLink({ site: { host, publicId } }: { site: SiteView }) {
   );
 }
 
+function Timezone() {
+  const { data } = useSettings();
+  return (
+    <Section
+      title="Timezone"
+      about="Where your days start at midnight. It applies to all your sites."
+    >
+      {data && <TimezoneForm key={data.timezone} timezone={data.timezone} />}
+      <Text as="p" tone="muted">
+        Changing it adds up all past days again. On a busy site that can use much of the day’s free
+        Cloudflare quota.
+      </Text>
+    </Section>
+  );
+}
+
 const EXPORT_RANGES: PresetRange[] = ['30d', '90d', '12mo', 'all'];
 
 function Export({ host }: { host: string }) {
   const [range, setRange] = useState<PresetRange>('all');
+  const timezone = Format.timezone(useTimezone());
   return (
     <Section
       title="Export"
-      about="One row per day, page, source, country and device. Days are in UTC."
+      about={`One row per day, page, source, country and device. Days are in ${timezone}.`}
     >
       <div className="flex flex-wrap gap-2">
         <SelectMenu
@@ -231,34 +258,36 @@ function DangerZone({ host }: { host: string }) {
       title="Danger zone"
       about="Neither of these can be undone. Export your data first if you might need it."
     >
-      <Line
-        title="Delete this site’s data"
-        about="Clears every visit and event. The site keeps recording."
-      >
-        <ConfirmDialog
-          host={host}
-          action="Delete data"
-          title={`Delete all data for ${host}?`}
-          run={() => clearSite.mutateAsync(host)}
+      <Lines>
+        <Line
+          title="Delete this site’s data"
+          about="Clears every visit and event. The site keeps recording."
         >
-          Every visit and event is deleted now. The site, its goals and its public link stay. This
-          cannot be undone.
-        </ConfirmDialog>
-      </Line>
-      <Line title="Remove site" about="Deletes the site and all its data from Peekaboo.">
-        <ConfirmDialog
-          host={host}
-          action="Remove site"
-          title={`Remove ${host}?`}
-          run={async () => {
-            await removeSite.mutateAsync(host);
-            router.push('/sites');
-          }}
-        >
-          The site, its goals, its public link and all its data are deleted now. Take the script tag
-          off your pages too. This cannot be undone.
-        </ConfirmDialog>
-      </Line>
+          <ConfirmDialog
+            host={host}
+            action="Delete data"
+            title={`Delete all data for ${host}?`}
+            run={() => clearSite.mutateAsync(host)}
+          >
+            Every visit and event is deleted now. The site, its goals and its public link stay. This
+            cannot be undone.
+          </ConfirmDialog>
+        </Line>
+        <Line title="Remove site" about="Deletes the site and all its data from Peekaboo.">
+          <ConfirmDialog
+            host={host}
+            action="Remove site"
+            title={`Remove ${host}?`}
+            run={async () => {
+              await removeSite.mutateAsync(host);
+              router.push('/sites');
+            }}
+          >
+            The site, its goals, its public link and all its data are deleted now. Take the script
+            tag off your pages too. This cannot be undone.
+          </ConfirmDialog>
+        </Line>
+      </Lines>
     </Section>
   );
 }

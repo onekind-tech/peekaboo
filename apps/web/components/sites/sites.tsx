@@ -3,6 +3,7 @@
 import { SearchInput } from '@/components/common/search-input';
 import { SelectMenu } from '@/components/common/select-menu';
 import { PlainFrame } from '@/components/layout/plain-frame';
+import { TimezoneForm } from '@/components/settings/timezone-form';
 import { changeOf, Delta } from '@/components/stats/delta';
 import { Loading } from '@/components/stats/loading';
 import { Sparkline } from '@/components/stats/sparkline';
@@ -12,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import type { SiteStatsView } from '@onekind/peekaboo-api-client';
-import { useSiteStats } from '@onekind/peekaboo-api-client/react';
+import { useSettings, useSiteStats } from '@onekind/peekaboo-api-client/react';
 import { Format } from '@onekind/peekaboo-shared';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -33,12 +34,27 @@ const AddSite = () => (
 
 export function Sites() {
   const sites = useSiteStats();
+  const settings = useSettings();
   return (
     <PlainFrame>
-      {sites.isError ? (
-        <DidNotLoad onRetry={() => void sites.refetch()} />
-      ) : sites.isPending ? (
+      {sites.isError || settings.isError ? (
+        <DidNotLoad
+          onRetry={() => {
+            void sites.refetch();
+            void settings.refetch();
+          }}
+        />
+      ) : sites.isPending || settings.isPending ? (
         <SitesSkeleton />
+      ) : settings.data.timezone === null ? (
+        <StateMessage
+          eyes={{ state: 'side', className: 'w-35' }}
+          title="Which timezone are you in?"
+          action={<TimezoneForm timezone={null} />}
+        >
+          Your days start at midnight there, for all your sites. You can change it later in a site’s
+          settings.
+        </StateMessage>
       ) : (
         <SiteList sites={sites.data} />
       )}

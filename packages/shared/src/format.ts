@@ -55,6 +55,10 @@ export class Format {
     return UTC_DATE.format(ts);
   }
 
+  static timezone(name: string): string {
+    return name.replaceAll('_', ' ');
+  }
+
   // Cloudflare sends XX for an unknown country and T1 for Tor.
   static country(code: string): string {
     if (code === 'T1') return 'Tor';

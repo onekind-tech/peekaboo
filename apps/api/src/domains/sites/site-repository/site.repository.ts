@@ -1,7 +1,7 @@
 import { schema, type Database } from '@onekind/peekaboo-db';
 import { asc, eq } from 'drizzle-orm';
 
-const { events, goals, hits, sites, snapshots } = schema;
+const { daily, events, goals, hits, sites, snapshots } = schema;
 
 export class SiteRepository {
   constructor(private readonly db: Database) {}
@@ -42,6 +42,7 @@ export class SiteRepository {
   private deletions(host: string) {
     return [
       this.db.delete(hits).where(eq(hits.site, host)),
+      this.db.delete(daily).where(eq(daily.site, host)),
       this.db.delete(events).where(eq(events.site, host)),
       this.db.delete(snapshots).where(eq(snapshots.site, host)),
     ] as const;

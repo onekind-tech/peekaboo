@@ -7,6 +7,7 @@ import { FilterBar } from '@/components/layout/filter-bar';
 import { SiteSwitcher } from '@/components/layout/site-switcher';
 import { ThemeButton } from '@/components/layout/theme';
 import { Text } from '@/components/ui/text';
+import { useTimezone } from '@/hooks/use-timezone';
 import { useView } from '@/hooks/use-view';
 import { SECTIONS } from '@/lib/sections';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ import type { ReactNode } from 'react';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const view = useView();
+  const timezone = Format.timezone(useTimezone());
   const stats = useStats(view.query);
   const current = usePathname().split('/')[1] ?? '';
   if (!view.site || stats.error?.status === 404) redirect('/sites');
@@ -70,8 +72,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         >
           {children}
           <Text as="p" variant="note" tone="muted" className="mt-auto pt-2">
-            Days are in UTC. No cookies are used, so someone who returns on another day counts as a
-            new visitor.
+            Days are in {timezone}. No cookies are used, so someone who returns on another day
+            counts as a new visitor.
           </Text>
         </div>
       </main>

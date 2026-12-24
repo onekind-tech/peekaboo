@@ -1,5 +1,6 @@
 import { Time } from '@onekind/peekaboo-shared';
 import type { BeaconClient } from '../../../internal/http/index.ts';
+import type { SettingsService } from '../../settings/settings-service/settings.service.ts';
 import { hostFrom, hostOf } from '../../sites/host.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';
 import type { SaltRepository } from '../salt-repository/salt.repository.ts';
@@ -17,6 +18,7 @@ export class VisitorsService {
   constructor(
     private readonly saltRepository: SaltRepository,
     private readonly sitesService: SitesService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   // The site id is the site's domain. Without one, the page's own domain is the site.
@@ -27,7 +29,8 @@ export class VisitorsService {
     if (isBot(client.userAgent)) return undefined;
 
     const ts = Date.now();
-    const salt = await this.saltOf(Math.floor(ts / Time.DAY));
+    const clock = await this.settingsService.recentClock();
+    const salt = await this.saltOf(Math.floor(clock.toWall(ts) / Time.DAY));
     const visitor = await digest([salt, site, client.ip, client.userAgent].join('|'));
     return { site, ts, visitor };
   }

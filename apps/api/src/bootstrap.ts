@@ -10,6 +10,9 @@ import { PublicHandlers } from './domains/public/handlers/public.handlers.ts';
 import { PublicService } from './domains/public/public-service/public.service.ts';
 import { SnapshotRepository } from './domains/public/snapshot-repository/snapshot.repository.ts';
 import { SessionHandlers } from './domains/session/handlers/session.handlers.ts';
+import { SettingsHandlers } from './domains/settings/handlers/settings.handlers.ts';
+import { SettingsRepository } from './domains/settings/settings-repository/settings.repository.ts';
+import { SettingsService } from './domains/settings/settings-service/settings.service.ts';
 import { SiteHandlers } from './domains/sites/handlers/sites.handlers.ts';
 import { SiteRepository } from './domains/sites/site-repository/site.repository.ts';
 import { SitesService } from './domains/sites/sites-service/sites.service.ts';
@@ -25,10 +28,15 @@ export type App = ReturnType<typeof bootstrap>;
 export function bootstrap(env: Pick<Bindings, 'DB'>) {
   const db = createDatabase(env.DB);
 
+  const settingsService = new SettingsService(new SettingsRepository(db));
   const sitesService = new SitesService(new SiteRepository(db));
-  const visitorsService = new VisitorsService(new SaltRepository(db), sitesService);
+  const visitorsService = new VisitorsService(
+    new SaltRepository(db),
+    sitesService,
+    settingsService,
+  );
   const hitsService = new HitsService(new HitRepository(db), visitorsService);
-  const statsService = new StatsService(new StatsRepository(db), sitesService);
+  const statsService = new StatsService(new StatsRepository(db), sitesService, settingsService);
   const eventsService = new EventsService(
     new EventRepository(db),
     new GoalRepository(db),
@@ -41,10 +49,13 @@ export function bootstrap(env: Pick<Bindings, 'DB'>) {
     sitesService,
     statsService,
     eventsService,
+    settingsService,
   );
 
   return {
+    statsService,
     handlers: {
+      settingsHandlers: new SettingsHandlers(settingsService),
       publicHandlers: new PublicHandlers(publicService),
       sessionHandlers: new SessionHandlers(),
       siteHandlers: new SiteHandlers(sitesService),

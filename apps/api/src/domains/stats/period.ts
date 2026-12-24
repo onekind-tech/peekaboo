@@ -1,10 +1,12 @@
 import type { Range } from '@onekind/peekaboo-contracts';
-import { Time } from '@onekind/peekaboo-shared';
+import { Time, type Clock } from '@onekind/peekaboo-shared';
 
 const STEPS = { hour: Time.HOUR, day: Time.DAY };
 export type Unit = keyof typeof STEPS | 'month';
 
+// All times are wall times of the clock.
 export interface Period {
+  clock: Clock;
   start: number;
   end: number;
   previousStart: number;
@@ -17,9 +19,11 @@ const DAYS = { today: 1, '7d': 7, '30d': 30, '90d': 90 };
 
 export function periodOf(
   { range, from, to }: { range: Range; from?: string; to?: string },
-  now: number,
+  clock: Clock,
+  moment: number,
   firstHit: number,
 ): Period {
+  const now = clock.toWall(moment);
   const today = dayOf(now);
   const tomorrow = today + Time.DAY;
   let until = tomorrow;
@@ -30,7 +34,7 @@ export function periodOf(
   } else if (range === '12mo') {
     start = monthStart(monthOf(now) - 11);
   } else if (range === 'all') {
-    start = dayOf(firstHit);
+    start = dayOf(clock.toWall(firstHit));
   } else if (range === 'custom') {
     start = Date.parse(from ?? '');
     until = Math.min(Date.parse(to ?? '') + Time.DAY, tomorrow);
@@ -43,6 +47,7 @@ export function periodOf(
   const end = Math.min(now + 1, until);
   const previousStart = range === '12mo' ? monthStart(monthOf(start) - 12) : start - span;
   return {
+    clock,
     start,
     end,
     // The previous period stops at the same point in time, so an unfinished day compares fairly.
@@ -79,7 +84,7 @@ export function monthOf(ts: number): number {
 
 const monthStart = (month: number) => Date.UTC(Math.floor(month / 12), month % 12, 1);
 
-const dayOf = (ts: number) => Math.floor(ts / Time.DAY) * Time.DAY;
+export const dayOf = (ts: number) => Math.floor(ts / Time.DAY) * Time.DAY;
 
 function unitOf(span: number): Unit {
   if (span <= 2 * Time.DAY) return 'hour';
