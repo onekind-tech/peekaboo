@@ -548,3 +548,14 @@ test('the last visit is null until one arrives', async () => {
   await insert(5, 'a');
   expect(await last()).toEqual({ lastHitAt: 5 });
 });
+
+test('a site id decides the site, so a tag also records from localhost', async () => {
+  const local = { origin: 'http://localhost:5173' };
+  const siteId = 'https://www.example.com/';
+  expect(await hit({ siteId, path: '/', referrer: 'http://localhost:5173/a' }, local)).toBe(204);
+  expect(await track({ siteId, name: 'signup' }, local)).toBe(204);
+  expect(await hit({ siteId: 'unknown.dev', path: '/' }, local)).toBe(403);
+  const [row] = await db.select().from(schema.hits);
+  expect(row).toMatchObject({ site: 'example.com', referrer: '', source: '' });
+  expect(await db.select().from(schema.events)).toMatchObject([{ site: 'example.com' }]);
+});

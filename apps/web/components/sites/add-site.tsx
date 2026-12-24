@@ -97,9 +97,9 @@ function Install({ host, onChange }: { host: string; onChange: () => void }) {
         <Text as="h2" variant="section">
           Paste this into the head of every page
         </Text>
-        <CodeBlock>{scriptTag()}</CodeBlock>
+        <CodeBlock>{scriptTag(host)}</CodeBlock>
         <CopyButton
-          text={scriptTag()}
+          text={scriptTag(host)}
           label="Copy script tag"
           variant="default"
           className="self-start"
@@ -130,8 +130,9 @@ function Install({ host, onChange }: { host: string; onChange: () => void }) {
             className="bg-sidebar"
           >
             <Text as="p" tone="muted">
-              Open {host} in a new tab. This page changes by itself when the visit arrives. If
-              nothing happens after a minute, turn off your ad blocker and reload your site.
+              Add the tag, then open your site. It can be live or still on localhost. This page
+              changes by itself when the visit arrives. If nothing happens after a minute, turn off
+              your ad blocker and reload your site.
             </Text>
           </Panel>
         )}

@@ -11,6 +11,6 @@ const { src, dataset } = document.currentScript as HTMLScriptElement;
 const early = window.peekaboo?.q ?? [];
 const exclude = (dataset.exclude ?? '').split(',').map((start) => start.trim());
 
-init({ url: src, exclude: exclude.filter(Boolean) });
+init({ url: src, siteId: dataset.siteId, exclude: exclude.filter(Boolean) });
 window.peekaboo = track;
 for (const args of early) track(...args);

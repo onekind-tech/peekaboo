@@ -93,8 +93,8 @@ function ScriptTag({ host }: { host: string }) {
             No visit has arrived yet.
           </Text>
         ))}
-      <CodeBlock className="w-full">{scriptTag()}</CodeBlock>
-      <CopyButton text={scriptTag()} />
+      <CodeBlock className="w-full">{scriptTag(host)}</CodeBlock>
+      <CopyButton text={scriptTag(host)} />
     </Section>
   );
 }

@@ -11,7 +11,7 @@ npm install @onekind/peekaboo-sdk
 ```ts
 import { init, track } from '@onekind/peekaboo-sdk';
 
-init({ url: 'https://YOUR-WORKER-URL' });
+init({ url: 'https://YOUR-WORKER-URL', siteId: 'acme.dev' });
 
 track('signup', { plan: 'pro' });
 ```
@@ -20,9 +20,10 @@ track('signup', { plan: 'pro' });
 
 In Next.js, put it in `instrumentation-client.ts`, which runs once in the browser before the app starts.
 
-| Option    | Meaning                                                         |
-| --------- | --------------------------------------------------------------- |
-| `url`     | Address of your Peekaboo Worker                                 |
-| `exclude` | Starts of paths to leave out, such as `['/reset/', '/invite/']` |
+| Option    | Meaning                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `url`     | Address of your Peekaboo Worker                                                                                   |
+| `siteId`  | The domain you added in Peekaboo; without it, the page's own domain is used, so visits from localhost are ignored |
+| `exclude` | Starts of paths to leave out, such as `['/reset/', '/invite/']`                                                   |
 
 `track` takes a name and up to 10 properties, each a string, number or boolean. Do not send personal data.

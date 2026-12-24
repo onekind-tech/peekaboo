@@ -1,6 +1,6 @@
 import { Time } from '@onekind/peekaboo-shared';
 import type { BeaconClient } from '../../../internal/http/index.ts';
-import { hostOf } from '../../sites/host.ts';
+import { hostFrom, hostOf } from '../../sites/host.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';
 import type { SaltRepository } from '../salt-repository/salt.repository.ts';
 import { isBot } from '../user-agent.ts';
@@ -19,9 +19,10 @@ export class VisitorsService {
     private readonly sitesService: SitesService,
   ) {}
 
+  // The site id is the site's domain. Without one, the page's own domain is the site.
   // Bots are answered like anyone else, but never recorded.
-  async identify(client: BeaconClient): Promise<Sighting | undefined> {
-    const site = hostOf(client.origin);
+  async identify(client: BeaconClient, siteId: string): Promise<Sighting | undefined> {
+    const site = siteId ? hostFrom(siteId) : hostOf(client.origin);
     await this.sitesService.requireTracked(site);
     if (isBot(client.userAgent)) return undefined;
 

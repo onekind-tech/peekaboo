@@ -72,3 +72,13 @@ test('does nothing on a server', async () => {
   track('signup');
   expect(sent).toEqual([]);
 });
+
+test('sends the site id with pages and events', async () => {
+  const { init, track } = await load();
+  init({ url: 'https://stats.dev', siteId: 'acme.dev' });
+  track('signup');
+  expect(sent.map(([, body]) => body)).toMatchObject([
+    { siteId: 'acme.dev' },
+    { siteId: 'acme.dev' },
+  ]);
+});

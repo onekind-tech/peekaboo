@@ -1,6 +1,8 @@
 export interface Options {
   /** Address of your Peekaboo Worker, such as https://stats.example.com */
   url: string;
+  /** The site's domain as added in Peekaboo. Needed on localhost and preview addresses. */
+  siteId?: string;
   /** Starts of paths to leave out, such as /reset/ */
   exclude?: string[];
 }
@@ -8,12 +10,14 @@ export interface Options {
 export type Props = Record<string, string | number | boolean>;
 
 let origin = '';
+let site: string | undefined;
 const early: Array<[name: string, props?: Props]> = [];
 
 /** Records the current page and every later navigation. Does nothing on a server or when repeated. */
-export function init({ url, exclude = [] }: Options): void {
+export function init({ url, siteId, exclude = [] }: Options): void {
   if (typeof window === 'undefined' || origin) return;
   origin = new URL(url).origin;
+  site = siteId;
 
   const tags = [...new URLSearchParams(location.search)].filter(([key]) => key.startsWith('utm_'));
   let arrival: Record<string, string> = {
@@ -48,5 +52,5 @@ export function track(name: string, props?: Props): void {
 }
 
 // Sent as text/plain, which needs no CORS preflight, and survives the page closing.
-const send = (path: string, body: unknown) =>
-  navigator.sendBeacon(origin + path, JSON.stringify(body));
+const send = (path: string, body: object) =>
+  navigator.sendBeacon(origin + path, JSON.stringify({ siteId: site, ...body }));

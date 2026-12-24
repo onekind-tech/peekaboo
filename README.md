@@ -28,7 +28,7 @@ pnpm dev                                           # http://localhost:3000
 | `pnpm check`       | Types, lint, format, unused code and tests         |
 | `pnpm db:generate` | Writes a migration after a change to the models    |
 
-To try the tracker locally, run `pnpm preview`, add `localhost` under **Sites**, and put `<script defer src="http://localhost:8787/t.js"></script>` in any page served from `localhost`.
+To try the tracker locally, run `pnpm preview`, add a site, and put the script tag it shows you in any page, for example one served from `localhost`.
 
 ## Deploy
 
@@ -42,16 +42,23 @@ It opens the Cloudflare login if you need it, creates the Worker and its databas
 
 To deploy your own changes from a clone, run `pnpm run deploy`, which does the same with your code.
 
-Open the Worker's URL, sign in with that password, and add your sites under **Sites**. Then add this to every page you want to track:
+Open the Worker's URL, sign in with that password, and add your sites under **Sites**. Then add this to every page you want to track. **Add a site** shows it filled in:
 
 ```html
-<script defer src="https://YOUR-WORKER-URL/t.js"></script>
+<script defer data-site-id="acme.dev" src="https://YOUR-WORKER-URL/t.js"></script>
 ```
+
+`data-site-id` is the domain you added. It says which site a visit belongs to wherever the page runs, so visits from `localhost` and preview addresses count too. Leave it out and the page's own domain is used, which ignores those.
 
 To keep pages out of the stats, list the start of their paths. Do this for any address that holds a secret, such as a password reset link, because full paths are stored and appear on public dashboards:
 
 ```html
-<script defer src="https://YOUR-WORKER-URL/t.js" data-exclude="/reset/, /invite/"></script>
+<script
+  defer
+  data-site-id="acme.dev"
+  src="https://YOUR-WORKER-URL/t.js"
+  data-exclude="/reset/, /invite/"
+></script>
 ```
 
 To change the password, run `npx wrangler secret put DASH_PASSWORD --name peekaboo`. This signs everyone out.

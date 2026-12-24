@@ -9,6 +9,7 @@ import type { Unit } from '../../domains/stats/period.ts';
 const MAX_PROPS = 10;
 
 export const RequestRecordEventDto = z.object({
+  siteId: z.string().default(''),
   name: z.string().trim().min(1).max(100),
   props: z
     .record(

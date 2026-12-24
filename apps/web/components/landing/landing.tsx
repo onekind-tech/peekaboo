@@ -40,7 +40,7 @@ const STEPS = [
   {
     title: 'Add your site',
     text: 'Sign in at the address you were given, enter your domain and paste one line into your pages.',
-    code: '<script defer src="…/t.js"></script>',
+    code: '<script defer data-site-id="acme.dev" src="…/t.js"></script>',
   },
 ];
 

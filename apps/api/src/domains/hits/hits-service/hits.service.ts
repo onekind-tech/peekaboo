@@ -12,11 +12,11 @@ export class HitsService {
   ) {}
 
   // A source is the campaign's utm_source, or else the referring host.
-  async record(input: RequestRecordHitDto, client: BeaconClient): Promise<void> {
-    const sighting = await this.visitorsService.identify(client);
+  async record({ siteId, ...input }: RequestRecordHitDto, client: BeaconClient): Promise<void> {
+    const sighting = await this.visitorsService.identify(client, siteId);
     if (!sighting) return;
     const host = hostOf(input.referrer);
-    const referrer = host === sighting.site ? '' : host;
+    const referrer = [sighting.site, hostOf(client.origin)].includes(host) ? '' : host;
     await this.hitRepository.insert({
       ...sighting,
       ...input,

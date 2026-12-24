@@ -27,7 +27,7 @@ export class EventsService {
   ) {}
 
   async record(input: RequestRecordEventDto, client: BeaconClient): Promise<void> {
-    const sighting = await this.visitorsService.identify(client);
+    const sighting = await this.visitorsService.identify(client, input.siteId);
     if (!sighting) return;
     await this.eventRepository.insert({ ...sighting, name: input.name, props: input.props });
   }

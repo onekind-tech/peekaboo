@@ -9,6 +9,7 @@ const Tag = z
 const tags = Object.fromEntries(UTM_TAGS.map((tag) => [tag, Tag])) as Record<UtmTag, typeof Tag>;
 
 export const RequestRecordHitDto = z.object({
+  siteId: z.string().default(''),
   path: z
     .string()
     .startsWith('/')
