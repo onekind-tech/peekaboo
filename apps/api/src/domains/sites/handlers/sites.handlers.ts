@@ -1,4 +1,4 @@
-import { success } from '@peekaboo/contracts';
+import { success } from '@onekind/peekaboo-contracts';
 import { factory, validate } from '../../../internal/http/index.ts';
 import { RequestAddSiteDto, RequestSiteParamDto } from '../../../shared/dto/site.dto.ts';
 import type { SitesService } from '../sites-service/sites.service.ts';
@@ -16,6 +16,20 @@ export class SiteHandlers {
 
   readonly remove = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) => {
     await this.sitesService.remove(c.req.valid('param').host);
+    return c.body(null, 204);
+  });
+
+  readonly clear = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) => {
+    await this.sitesService.clear(c.req.valid('param').host);
+    return c.body(null, 204);
+  });
+
+  readonly share = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) =>
+    c.json(success(await this.sitesService.share(c.req.valid('param').host))),
+  );
+
+  readonly unshare = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) => {
+    await this.sitesService.unshare(c.req.valid('param').host);
     return c.body(null, 204);
   });
 }

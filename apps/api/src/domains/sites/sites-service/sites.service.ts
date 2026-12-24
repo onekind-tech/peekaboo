@@ -1,3 +1,4 @@
+import type { Site } from '@onekind/peekaboo-db';
 import {
   toResponseSiteDto,
   type RequestAddSiteDto,
@@ -11,21 +12,45 @@ export class SitesService {
 
   async list(): Promise<ResponseSiteDto[]> {
     const rows = await this.siteRepository.list();
-    return rows.map((row) => toResponseSiteDto(row.host));
+    return rows.map(toResponseSiteDto);
   }
 
   async add(input: RequestAddSiteDto): Promise<ResponseSiteDto> {
     await this.siteRepository.insert(input.host);
-    return toResponseSiteDto(input.host);
+    return toResponseSiteDto(await this.requireSite(input.host));
   }
 
-  // A removed site keeps its hits, so adding it again brings its history back.
   async remove(host: string): Promise<void> {
     await this.siteRepository.remove(host);
   }
 
-  async requireSite(host: string): Promise<void> {
-    if (!(await this.siteRepository.findOptional(host))) throw SiteErrors.notFound(host);
+  async clear(host: string): Promise<void> {
+    await this.requireSite(host);
+    await this.siteRepository.clear(host);
+  }
+
+  // Sharing again after unsharing makes a new link, so the old one stays dead.
+  async share(host: string): Promise<ResponseSiteDto> {
+    const site = await this.requireSite(host);
+    if (site.publicId) return toResponseSiteDto(site);
+    return toResponseSiteDto(await this.siteRepository.setPublicId(host, crypto.randomUUID()));
+  }
+
+  async unshare(host: string): Promise<void> {
+    await this.requireSite(host);
+    await this.siteRepository.setPublicId(host, null);
+  }
+
+  async requirePublic(publicId: string): Promise<Site> {
+    const site = await this.siteRepository.findOptionalByPublicId(publicId);
+    if (!site) throw SiteErrors.notPublic();
+    return site;
+  }
+
+  async requireSite(host: string): Promise<Site> {
+    const site = await this.siteRepository.findOptional(host);
+    if (!site) throw SiteErrors.notFound(host);
+    return site;
   }
 
   async requireTracked(host: string): Promise<void> {

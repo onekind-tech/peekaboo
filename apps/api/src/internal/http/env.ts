@@ -1,9 +1,10 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, RateLimit } from '@cloudflare/workers-types';
 import { createFactory } from 'hono/factory';
 
 export interface Bindings {
   DB: D1Database;
-  ASSETS: { fetch(request: Request): Promise<Response> };
+  LOGIN_LIMIT: RateLimit;
+  PUBLIC_LIMIT: RateLimit;
   DASH_PASSWORD?: string;
 }
 

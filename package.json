@@ -1,5 +1,5 @@
 {
-  "name": "peekaboo",
+  "name": "@onekind/peekaboo-root",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -9,12 +9,15 @@
   },
   "scripts": {
     "dev": "pnpm db:migrate && pnpm -r --parallel dev",
-    "build": "pnpm --filter @peekaboo/web build",
-    "preview": "pnpm build && pnpm db:migrate && pnpm --filter @peekaboo/api dev",
-    "seed": "pnpm db:migrate && pnpm --filter @peekaboo/api seed",
-    "deploy": "pnpm build && pnpm --filter @peekaboo/api run deploy",
-    "db:generate": "pnpm --filter @peekaboo/db generate",
-    "db:migrate": "pnpm --filter @peekaboo/api migrate",
+    "build": "pnpm --filter @onekind/peekaboo-web build",
+    "preview": "pnpm build && pnpm db:migrate && pnpm --filter @onekind/peekaboo-api dev",
+    "seed": "pnpm db:migrate && pnpm --filter @onekind/peekaboo-api seed",
+    "deploy": "pnpm --filter @onekind/peekaboo build && node packages/cli/dist/install.js install",
+    "release:version": "pnpm --filter ./packages/cli --filter ./packages/sdk exec npm version --no-git-tag-version",
+    "release:preview": "pnpm -r publish --dry-run --no-git-checks",
+    "release": "pnpm check && git checkout apps/web/next-env.d.ts && pnpm -r publish",
+    "db:generate": "pnpm --filter @onekind/peekaboo-db generate",
+    "db:migrate": "pnpm --filter @onekind/peekaboo-api migrate",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "lint": "oxlint",
@@ -35,5 +38,10 @@
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
     "vitest": "^5.0.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+    }
   }
 }

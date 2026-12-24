@@ -1,11 +1,10 @@
-import type { ErrorCode, ErrorResponse } from '@peekaboo/contracts';
+import type { ErrorCode, ErrorResponse } from '@onekind/peekaboo-contracts';
 import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { HttpError, NotFoundError } from '../errors.ts';
 
 const CODE_BY_STATUS: Record<number, ErrorCode> = {
   400: 'VALIDATION_FAILED',
-  401: 'UNAUTHORIZED',
   403: 'FORBIDDEN',
   413: 'TOO_LARGE',
 };
@@ -21,8 +20,6 @@ export function errorHandler(err: Error, c: Context) {
   if (err instanceof HTTPException) {
     const code = CODE_BY_STATUS[err.status] ?? 'INTERNAL_ERROR';
     const key = code.toLowerCase();
-    const challenge = err.getResponse().headers.get('www-authenticate');
-    if (challenge) c.header('www-authenticate', challenge);
     const message = err.message || key.replaceAll('_', ' ');
     return c.json<ErrorResponse>({ success: false, error: { code, key, message } }, err.status);
   }

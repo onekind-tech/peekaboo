@@ -1,4 +1,4 @@
-import { Time } from '@peekaboo/shared';
+import { Time } from '@onekind/peekaboo-shared';
 import type { BeaconClient } from '../../../internal/http/index.ts';
 import { hostOf } from '../../sites/host.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';

@@ -1,0 +1,74 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+
+let sent: Array<[path: string, body: unknown]>;
+let listeners: Record<string, () => void>;
+const location = { pathname: '/', search: '' };
+
+const load = () => import('./index.ts');
+const goTo = (path: string) => history.pushState({}, '', path);
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.unstubAllGlobals();
+  sent = [];
+  listeners = {};
+  Object.assign(location, { pathname: '/', search: '' });
+  vi.stubGlobal('window', {});
+  vi.stubGlobal('location', location);
+  vi.stubGlobal('document', { referrer: 'https://google.com/' });
+  vi.stubGlobal('history', {
+    pushState: (_state: unknown, _title: string, path: string) => {
+      location.pathname = path;
+    },
+  });
+  vi.stubGlobal('addEventListener', (type: string, run: () => void) => {
+    listeners[type] = run;
+  });
+  vi.stubGlobal('navigator', {
+    sendBeacon: (url: string, body: string) => {
+      sent.push([url.replace('https://stats.dev', ''), JSON.parse(body)]);
+    },
+  });
+});
+
+test('records each page once, and where the visit came from only the first time', async () => {
+  location.search = '?utm_source=mail&secret=1';
+  const { init } = await load();
+  init({ url: 'https://stats.dev/anything' });
+  init({ url: 'https://stats.dev' });
+  goTo('/pricing');
+  goTo('/pricing');
+  location.pathname = '/';
+  listeners['popstate']?.();
+  expect(sent).toEqual([
+    ['/v1/hits', { path: '/', utm_source: 'mail', referrer: 'https://google.com/' }],
+    ['/v1/hits', { path: '/pricing' }],
+    ['/v1/hits', { path: '/' }],
+  ]);
+});
+
+test('leaves out excluded paths and gives the source to the next page', async () => {
+  location.pathname = '/reset/token';
+  const { init } = await load();
+  init({ url: 'https://stats.dev', exclude: ['/reset/'] });
+  goTo('/home');
+  expect(sent).toEqual([['/v1/hits', { path: '/home', referrer: 'https://google.com/' }]]);
+});
+
+test('keeps events until init, and sends the page first', async () => {
+  const { init, track } = await load();
+  track('early', { plan: 'pro' });
+  expect(sent).toEqual([]);
+  init({ url: 'https://stats.dev' });
+  track('late');
+  expect(sent.map(([path]) => path)).toEqual(['/v1/hits', '/v1/events', '/v1/events']);
+  expect(sent[1]?.[1]).toEqual({ name: 'early', props: { plan: 'pro' } });
+});
+
+test('does nothing on a server', async () => {
+  vi.stubGlobal('window', undefined);
+  const { init, track } = await load();
+  init({ url: 'https://stats.dev' });
+  track('signup');
+  expect(sent).toEqual([]);
+});

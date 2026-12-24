@@ -1,4 +1,4 @@
-import { schema, type Database } from '@peekaboo/db';
+import { schema, type Database } from '@onekind/peekaboo-db';
 import { eq, lt } from 'drizzle-orm';
 
 const { salts } = schema;

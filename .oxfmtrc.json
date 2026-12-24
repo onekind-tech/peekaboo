@@ -8,8 +8,12 @@
   "semi": true,
   "sortPackageJson": false,
   "ignorePatterns": [
+    "peekaboo-design",
+    "peekaboo-tokens.css",
     "**/.next",
     "**/out",
+    "**/dist",
+    "apps/web/public/t.js",
     "**/.wrangler",
     "**/next-env.d.ts",
     "**/node_modules",

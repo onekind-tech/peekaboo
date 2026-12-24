@@ -5,12 +5,26 @@ import { cn } from '@/lib/utils';
 const textVariants = cva('', {
   variants: {
     variant: {
+      hero: 'type-hero',
+      wordmark: 'type-wordmark',
+      band: 'type-band',
+      title: 'type-title',
+      state: 'type-state',
       heading: 'text-lg font-semibold',
-      body: 'text-sm',
+      section: 'text-md font-semibold',
+      lead: 'text-md',
+      body: 'text-base',
+      note: 'text-sm',
       caption: 'text-xs',
-      metric: 'text-2xl font-semibold',
+      metric: 'type-metric',
+      display: 'type-display',
     },
-    tone: { default: '', muted: 'text-muted-foreground', good: 'text-good', bad: 'text-bad' },
+    tone: {
+      default: '',
+      muted: 'text-muted-foreground',
+      good: 'text-positive',
+      bad: 'text-negative',
+    },
   },
   defaultVariants: { variant: 'body', tone: 'default' },
 });

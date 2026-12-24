@@ -7,18 +7,20 @@ How to work in this repo. What the product is and how to run it live in `README.
 ```
 apps/
   api/   Hono on a Cloudflare Worker; also serves the exported dashboard
-  web/   Next.js dashboard (static export) and the tracking script, public/t.js
+  web/   Next.js dashboard (static export)
 packages/
   contracts/   types and constants used by both the api and the dashboard
   shared/      pure helpers (time, formatting) with no dependencies
   db/          Drizzle models and D1 migrations
+  sdk/         the tracker: an npm package, and the source of the t.js script tag
+  cli/         `npx @onekind/peekaboo install`: ships the built app and deploys it with Wrangler
   api-client/  typed Hono RPC client and React Query hooks
   config/      base tsconfig
 ```
 
 ## Code style
 
-- Minimal comments. None that narrate the code. A rule of the product may be one short plain sentence. Tool directives and `ponytail:` stay.
+- Minimal comments. None that narrate the code. A rule of the product may be one short plain sentence. Tool directives stay. A deliberate shortcut is marked `Known limit:` with the way out.
 - No abstraction with one implementation, no options nobody passes, no types nobody uses.
 - One intent per write endpoint.
 - A field is optional or nullable only when its absence means something; otherwise give it a default.
@@ -53,7 +55,7 @@ routes.ts           every route, one table
 - Pages only assemble components. Reuse `components/ui` and `components/common` first.
 - Copy uses `<Text as variant tone>`. No arbitrary font sizes.
 - Imports across folders go through `@/`.
-- Data comes from hooks in `@peekaboo/api-client/react`; response types are inferred from the API's routes.
+- Data comes from hooks in `@onekind/peekaboo-api-client/react`; response types are inferred from the API's routes.
 - The site, range and filters live in the URL.
 - Paths and sources are written by visitors: render them as text, never as HTML or links.
 

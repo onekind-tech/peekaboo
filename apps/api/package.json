@@ -1,5 +1,5 @@
 {
-  "name": "@peekaboo/api",
+  "name": "@onekind/peekaboo-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,21 +12,21 @@
     "dev": "mkdir -p ../web/out && wrangler dev --port 8787",
     "migrate": "wrangler d1 migrations apply DB --local",
     "seed": "node scripts/seed.ts",
-    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "bundle": "wrangler deploy --dry-run --minify --outdir ../../packages/cli/dist/app/apps/api",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
-    "@peekaboo/contracts": "workspace:*",
-    "@peekaboo/db": "workspace:*",
-    "@peekaboo/shared": "workspace:*",
+    "@onekind/peekaboo-contracts": "workspace:*",
+    "@onekind/peekaboo-db": "workspace:*",
+    "@onekind/peekaboo-shared": "workspace:*",
     "drizzle-orm": "^0.45.2",
     "hono": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",
-    "@peekaboo/config": "workspace:*",
+    "@onekind/peekaboo-config": "workspace:*",
     "@types/node": "^22.5.4",
     "wrangler": "4.172.1"
   }

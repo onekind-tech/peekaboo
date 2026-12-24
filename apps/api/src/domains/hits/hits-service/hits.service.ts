@@ -1,7 +1,7 @@
 import type { BeaconClient } from '../../../internal/http/index.ts';
 import type { RequestRecordHitDto } from '../../../shared/dto/hit.dto.ts';
 import { hostOf } from '../../sites/host.ts';
-import { browserOf, deviceOf } from '../../visitors/user-agent.ts';
+import { browserOf, deviceOf, osOf } from '../../visitors/user-agent.ts';
 import type { VisitorsService } from '../../visitors/visitors-service/visitors.service.ts';
 import type { HitRepository } from '../hit-repository/hit.repository.ts';
 
@@ -11,23 +11,23 @@ export class HitsService {
     private readonly visitorsService: VisitorsService,
   ) {}
 
+  // A source is the campaign's utm_source, or else the referring host.
   async record(input: RequestRecordHitDto, client: BeaconClient): Promise<void> {
     const sighting = await this.visitorsService.identify(client);
     if (!sighting) return;
+    const host = hostOf(input.referrer);
+    const referrer = host === sighting.site ? '' : host;
     await this.hitRepository.insert({
       ...sighting,
-      path: input.path,
-      source: sourceOf(input.source, sighting.site),
+      ...input,
+      referrer,
+      source: input.utm_source || referrer,
       country: client.country,
+      region: client.region,
+      city: client.city,
       browser: browserOf(client.userAgent),
+      os: osOf(client.userAgent),
       device: deviceOf(client.userAgent),
     });
   }
-}
-
-// A source is the referring host, or the campaign name given in utm_source.
-function sourceOf(source: string, site: string): string {
-  if (!/^https?:/.test(source)) return source.slice(0, 100);
-  const host = hostOf(source);
-  return host === site ? '' : host;
 }

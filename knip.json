@@ -4,6 +4,9 @@
   "ignoreDependencies": ["lint-staged"],
   "workspaces": {
     "apps/api": { "entry": ["scripts/*.ts"] },
-    "apps/web": { "entry": ["public/t.js"] }
-  }
+    "packages/sdk": { "entry": ["src/index.ts"] },
+    "packages/cli": { "ignoreDependencies": ["wrangler"] }
+  },
+  "ignore": ["peekaboo-design/**"],
+  "ignoreIssues": { "apps/web/components/ui/**": ["exports", "types"] }
 }

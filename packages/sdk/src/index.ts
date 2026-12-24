@@ -1,0 +1,52 @@
+export interface Options {
+  /** Address of your Peekaboo Worker, such as https://stats.example.com */
+  url: string;
+  /** Starts of paths to leave out, such as /reset/ */
+  exclude?: string[];
+}
+
+export type Props = Record<string, string | number | boolean>;
+
+let origin = '';
+const early: Array<[name: string, props?: Props]> = [];
+
+/** Records the current page and every later navigation. Does nothing on a server or when repeated. */
+export function init({ url, exclude = [] }: Options): void {
+  if (typeof window === 'undefined' || origin) return;
+  origin = new URL(url).origin;
+
+  const tags = [...new URLSearchParams(location.search)].filter(([key]) => key.startsWith('utm_'));
+  let arrival: Record<string, string> = {
+    ...Object.fromEntries(tags),
+    referrer: document.referrer,
+  };
+  let last = '';
+  const hit = () => {
+    const path = location.pathname;
+    if (path === last) return;
+    last = path;
+    if (exclude.some((start) => path.startsWith(start))) return;
+    send('/v1/hits', { ...arrival, path });
+    arrival = {};
+  };
+
+  const push = history.pushState.bind(history);
+  history.pushState = (...args) => {
+    push(...args);
+    hit();
+  };
+  addEventListener('popstate', hit);
+  hit();
+  for (const args of early.splice(0)) track(...args);
+}
+
+/** Records a custom event. Events sent before init are kept until it runs. */
+export function track(name: string, props?: Props): void {
+  if (typeof window === 'undefined') return;
+  if (origin) send('/v1/events', { name, props });
+  else early.push([name, props]);
+}
+
+// Sent as text/plain, which needs no CORS preflight, and survives the page closing.
+const send = (path: string, body: unknown) =>
+  navigator.sendBeacon(origin + path, JSON.stringify(body));

@@ -5,9 +5,12 @@
   "options": { "typeAware": true },
   "env": { "builtin": true },
   "ignorePatterns": [
+    "peekaboo-design",
+    "peekaboo-tokens.css",
     "**/node_modules/**",
     "**/.next/**",
     "**/out/**",
+    "**/dist/**",
     "**/.wrangler/**",
     "**/*.config.{js,mjs,cjs,ts}",
     "apps/web/next-env.d.ts",

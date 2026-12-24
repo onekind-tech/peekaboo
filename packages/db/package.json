@@ -1,5 +1,5 @@
 {
-  "name": "@peekaboo/db",
+  "name": "@onekind/peekaboo-db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",
-    "@peekaboo/config": "workspace:*",
+    "@onekind/peekaboo-config": "workspace:*",
     "drizzle-kit": "^0.31.10"
   }
 }

@@ -1,4 +1,4 @@
-import { success } from '@peekaboo/contracts';
+import { success } from '@onekind/peekaboo-contracts';
 import {
   beaconBody,
   beaconClient,
@@ -6,7 +6,11 @@ import {
   factory,
   validate,
 } from '../../../internal/http/index.ts';
-import { RequestEventParamDto, RequestRecordEventDto } from '../../../shared/dto/event.dto.ts';
+import {
+  RequestEventParamDto,
+  RequestGoalParamDto,
+  RequestRecordEventDto,
+} from '../../../shared/dto/event.dto.ts';
 import { RequestStatsQueryDto } from '../../../shared/dto/stats.dto.ts';
 import type { EventsService } from '../events-service/events.service.ts';
 
@@ -22,6 +26,15 @@ export class EventHandlers {
     c.json(success(await this.eventsService.list(c.req.valid('query')))),
   );
 
+  readonly get = factory.createHandlers(
+    validate('param', RequestEventParamDto),
+    validate('query', RequestStatsQueryDto),
+    async (c) =>
+      c.json(
+        success(await this.eventsService.get(c.req.valid('param').name, c.req.valid('query'))),
+      ),
+  );
+
   readonly props = factory.createHandlers(
     validate('param', RequestEventParamDto),
     validate('query', RequestStatsQueryDto),
@@ -29,5 +42,20 @@ export class EventHandlers {
       c.json(
         success(await this.eventsService.props(c.req.valid('param').name, c.req.valid('query'))),
       ),
+  );
+
+  readonly addGoal = factory.createHandlers(validate('param', RequestGoalParamDto), async (c) => {
+    const { host, name } = c.req.valid('param');
+    await this.eventsService.addGoal(host, name);
+    return c.body(null, 204);
+  });
+
+  readonly removeGoal = factory.createHandlers(
+    validate('param', RequestGoalParamDto),
+    async (c) => {
+      const { host, name } = c.req.valid('param');
+      await this.eventsService.removeGoal(host, name);
+      return c.body(null, 204);
+    },
   );
 }

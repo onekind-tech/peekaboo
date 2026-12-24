@@ -5,10 +5,13 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "../web/out",
-    "binding": "ASSETS",
-    // t.js and the dashboard's bundles are served without invoking the Worker.
-    "run_worker_first": ["/", "/v1/*"],
+    // The dashboard holds no data itself, so it is served without a password.
+    "run_worker_first": ["/v1/*"],
   },
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "7301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PUBLIC_LIMIT", "namespace_id": "7302", "simple": { "limit": 60, "period": 60 } },
+  ],
   "d1_databases": [
     {
       "binding": "DB",

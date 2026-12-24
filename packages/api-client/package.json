@@ -1,5 +1,5 @@
 {
-  "name": "@peekaboo/api-client",
+  "name": "@onekind/peekaboo-api-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@peekaboo/contracts": "workspace:*",
+    "@onekind/peekaboo-contracts": "workspace:*",
     "hono": "^5.0.1"
   },
   "peerDependencies": {
@@ -19,8 +19,8 @@
     "react": "^19"
   },
   "devDependencies": {
-    "@peekaboo/api": "workspace:*",
-    "@peekaboo/config": "workspace:*",
+    "@onekind/peekaboo-api": "workspace:*",
+    "@onekind/peekaboo-config": "workspace:*",
     "@tanstack/react-query": "^5.104.1",
     "@types/react": "^19.3.3",
     "react": "^19.3.1"

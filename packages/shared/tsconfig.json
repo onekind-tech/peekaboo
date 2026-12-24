@@ -1,1 +1,1 @@
-{ "extends": "@peekaboo/config/tsconfig.base.json", "include": ["src/**/*"] }
+{ "extends": "@onekind/peekaboo-config/tsconfig.base.json", "include": ["src/**/*"] }

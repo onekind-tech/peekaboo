@@ -1,10 +1,5 @@
-import { Dashboard } from '@/components/dashboard/dashboard';
-import { Suspense } from 'react';
+import { Landing } from '@/components/landing/landing';
 
 export default function Page() {
-  return (
-    <Suspense>
-      <Dashboard />
-    </Suspense>
-  );
+  return <Landing />;
 }

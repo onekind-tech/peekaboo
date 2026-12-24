@@ -1,3 +1,4 @@
+import type { Site } from '@onekind/peekaboo-db';
 import { z } from 'zod';
 import { hostOf } from '../../domains/sites/host.ts';
 
@@ -14,9 +15,12 @@ export const RequestAddSiteDto = z.object({ host: HostSchema });
 export type RequestAddSiteDto = z.infer<typeof RequestAddSiteDto>;
 
 export const RequestSiteParamDto = z.object({ host: z.string() });
-
 export interface ResponseSiteDto {
   host: string;
+  // Null while the site has no public link.
+  publicId: string | null;
 }
-
-export const toResponseSiteDto = (host: string): ResponseSiteDto => ({ host });
+export const toResponseSiteDto = ({ host, publicId }: Site): ResponseSiteDto => ({
+  host,
+  publicId,
+});

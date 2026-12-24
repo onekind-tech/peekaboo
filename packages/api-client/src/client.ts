@@ -1,5 +1,5 @@
-import type { AppType } from '@peekaboo/api';
-import type { ErrorResponse, SuccessResponse } from '@peekaboo/contracts';
+import type { AppType } from '@onekind/peekaboo-api';
+import type { ErrorResponse, SuccessResponse } from '@onekind/peekaboo-contracts';
 import { hc, type ClientResponse } from 'hono/client';
 import { ApiError } from './errors.ts';
 

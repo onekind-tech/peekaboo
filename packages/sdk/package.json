@@ -1,0 +1,35 @@
+{
+  "name": "@onekind/peekaboo-sdk",
+  "version": "0.1.0",
+  "description": "Browser SDK for Peekaboo, self-hosted web analytics on Cloudflare",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onekind-tech/peekaboo.git",
+    "directory": "packages/sdk"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:script": "esbuild src/script.ts --bundle --minify --target=es2020 --outfile=../../apps/web/public/t.js --log-level=warning",
+    "prepack": "pnpm build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@onekind/peekaboo-config": "workspace:*",
+    "esbuild": "^0.28.2"
+  }
+}

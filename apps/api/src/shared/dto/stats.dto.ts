@@ -1,18 +1,64 @@
-import { RANGE_DAYS, type Dimension } from '@peekaboo/contracts';
+import {
+  DIMENSIONS,
+  RANGES,
+  SORTS,
+  type Dimension,
+  type TopDimension,
+} from '@onekind/peekaboo-contracts';
 import { z } from 'zod';
-import type { StatsGroup } from '../../domains/stats/stats-repository/stats.repository.ts';
+import type { Unit } from '../../domains/stats/period.ts';
+import type {
+  BreakdownRow,
+  ExportRow,
+  StatsCounts,
+} from '../../domains/stats/stats-repository/stats.repository.ts';
 
-export const RequestStatsQueryDto = z.object({
-  site: z.string().min(1),
-  days: z.enum(RANGE_DAYS).default('7'),
+const Day = z.iso.date().refine((day) => day >= '2020-01-01', 'Pick a day from 2020 onwards');
+const Filter = z.string().optional();
+const filters = Object.fromEntries(DIMENSIONS.map((d) => [d, Filter])) as Record<
+  Dimension,
+  typeof Filter
+>;
+
+const query = {
+  range: z.enum(RANGES).default('7d'),
+  // UTC days, both included, read only for a custom range.
+  from: Day.optional(),
+  to: Day.optional(),
   // An empty source is direct traffic, so a filter left out differs from an empty one.
-  path: z.string().optional(),
-  source: z.string().optional(),
-  country: z.string().optional(),
-  browser: z.string().optional(),
-  device: z.string().optional(),
-});
+  ...filters,
+  event: Filter,
+};
+
+const customIsValid = ({ range, from, to }: { range: string; from?: string; to?: string }) =>
+  range !== 'custom' ||
+  (from !== undefined && to !== undefined && from <= to && Date.parse(from) <= Date.now());
+const INVALID = 'A custom range needs from and to, in that order, starting no later than today';
+
+const site = z.string().min(1);
+
+export const RequestStatsQueryDto = z.object({ site, ...query }).refine(customIsValid, INVALID);
 export type RequestStatsQueryDto = z.infer<typeof RequestStatsQueryDto>;
+
+export const RequestBreakdownQueryDto = z
+  .object({
+    site,
+    ...query,
+    by: z.enum(DIMENSIONS),
+    search: z.string().max(200).default(''),
+    sort: z.enum(SORTS).default('visitors'),
+    limit: z.coerce.number().int().min(1).max(1000).default(50),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .refine(customIsValid, INVALID);
+export type RequestBreakdownQueryDto = z.infer<typeof RequestBreakdownQueryDto>;
+
+export const RequestSiteQueryDto = z.object({ site });
+
+export interface ResponseLastVisitDto {
+  // Null until the first visit arrives.
+  lastHitAt: number | null;
+}
 
 export interface ResponseStatsTotalsDto {
   visitors: number;
@@ -22,10 +68,8 @@ export interface ResponseStatsTotalsDto {
   avgVisitMs: number;
 }
 
-export interface ResponseStatsPointDto {
+export interface ResponseStatsPointDto extends ResponseStatsTotalsDto {
   ts: number;
-  visitors: number;
-  views: number;
 }
 
 export interface ResponseStatsRowDto {
@@ -38,26 +82,79 @@ export interface ResponseStatsDto {
   online: number;
   current: ResponseStatsTotalsDto;
   previous: ResponseStatsTotalsDto;
+  unit: Unit;
   series: ResponseStatsPointDto[];
-  top: Record<Dimension, ResponseStatsRowDto[]>;
+  // Null for all time, which has no earlier period.
+  previousSeries: ResponseStatsPointDto[] | null;
+  top: Record<TopDimension, ResponseStatsRowDto[]>;
 }
 
-export const toResponseStatsTotalsDto = (group?: StatsGroup): ResponseStatsTotalsDto => ({
-  visitors: group?.visitors ?? 0,
-  views: group?.views ?? 0,
-  visits: group?.visits ?? 0,
-  bounceRate: group?.visits ? group.bounces / group.visits : 0,
-  avgVisitMs: group?.visits ? group.visitMs / group.visits : 0,
+export interface ResponseBreakdownRowDto extends ResponseStatsTotalsDto {
+  name: string;
+  country: string;
+}
+
+export interface ResponseBreakdownDto {
+  total: number;
+  // Visitors of the largest row, on whichever page it is.
+  most: number;
+  rows: ResponseBreakdownRowDto[];
+}
+
+export interface ResponseSiteStatsDto {
+  host: string;
+  publicId: string | null;
+  // Null until the first visit arrives.
+  lastHitAt: number | null;
+  visitors: number;
+  previousVisitors: number;
+  hours: number[];
+}
+
+export const toResponseStatsTotalsDto = (counts?: StatsCounts): ResponseStatsTotalsDto => ({
+  visitors: counts?.visitors ?? 0,
+  views: counts?.views ?? 0,
+  visits: counts?.visits ?? 0,
+  bounceRate: counts?.visits ? counts.bounces / counts.visits : 0,
+  avgVisitMs: counts?.visits ? counts.visitMs / counts.visits : 0,
 });
 
-export const toResponseStatsPointDto = (ts: number, group?: StatsGroup): ResponseStatsPointDto => ({
-  ts,
-  visitors: group?.visitors ?? 0,
-  views: group?.views ?? 0,
+export const toResponseStatsPointDto = (
+  ts: number,
+  counts?: StatsCounts,
+): ResponseStatsPointDto => ({ ts, ...toResponseStatsTotalsDto(counts) });
+
+export const toResponseStatsRowDto = (
+  row: StatsCounts & { name: string | number },
+): ResponseStatsRowDto => ({ name: String(row.name), visitors: row.visitors, views: row.views });
+
+export const toResponseBreakdownDto = (rows: BreakdownRow[]): ResponseBreakdownDto => ({
+  total: rows[0]?.total ?? 0,
+  most: rows[0]?.most ?? 0,
+  rows: rows.map((row) => ({
+    name: row.name,
+    country: row.country,
+    ...toResponseStatsTotalsDto(row),
+  })),
 });
 
-export const toResponseStatsRowDto = (group: StatsGroup): ResponseStatsRowDto => ({
-  name: String(group.name),
-  visitors: group.visitors,
-  views: group.views,
-});
+const EXPORT_COLUMNS = [
+  'day',
+  'path',
+  'source',
+  'country',
+  'device',
+  'visitors',
+  'views',
+] as const satisfies ReadonlyArray<keyof ExportRow>;
+
+// Visitors write some of these values, so none may start a formula in a spreadsheet.
+const toCell = (value: string | number): string =>
+  `"${String(value)
+    .replace(/^[=+\-@\t\r]/, "'$&")
+    .replaceAll('"', '""')}"`;
+
+export const toExportCsv = (rows: ExportRow[]): string =>
+  [EXPORT_COLUMNS, ...rows.map((row) => EXPORT_COLUMNS.map((column) => row[column]))]
+    .map((cells) => `${cells.map(toCell).join(',')}\r\n`)
+    .join('');

@@ -1,10 +1,15 @@
-import { createDatabase } from '@peekaboo/db';
+import { createDatabase } from '@onekind/peekaboo-db';
 import { EventRepository } from './domains/events/event-repository/event.repository.ts';
 import { EventsService } from './domains/events/events-service/events.service.ts';
+import { GoalRepository } from './domains/events/goal-repository/goal.repository.ts';
 import { EventHandlers } from './domains/events/handlers/events.handlers.ts';
 import { HitHandlers } from './domains/hits/handlers/hits.handlers.ts';
 import { HitRepository } from './domains/hits/hit-repository/hit.repository.ts';
 import { HitsService } from './domains/hits/hits-service/hits.service.ts';
+import { PublicHandlers } from './domains/public/handlers/public.handlers.ts';
+import { PublicService } from './domains/public/public-service/public.service.ts';
+import { SnapshotRepository } from './domains/public/snapshot-repository/snapshot.repository.ts';
+import { SessionHandlers } from './domains/session/handlers/session.handlers.ts';
 import { SiteHandlers } from './domains/sites/handlers/sites.handlers.ts';
 import { SiteRepository } from './domains/sites/site-repository/site.repository.ts';
 import { SitesService } from './domains/sites/sites-service/sites.service.ts';
@@ -23,11 +28,25 @@ export function bootstrap(env: Pick<Bindings, 'DB'>) {
   const sitesService = new SitesService(new SiteRepository(db));
   const visitorsService = new VisitorsService(new SaltRepository(db), sitesService);
   const hitsService = new HitsService(new HitRepository(db), visitorsService);
-  const eventsService = new EventsService(new EventRepository(db), visitorsService, sitesService);
   const statsService = new StatsService(new StatsRepository(db), sitesService);
+  const eventsService = new EventsService(
+    new EventRepository(db),
+    new GoalRepository(db),
+    visitorsService,
+    sitesService,
+    statsService,
+  );
+  const publicService = new PublicService(
+    new SnapshotRepository(db),
+    sitesService,
+    statsService,
+    eventsService,
+  );
 
   return {
     handlers: {
+      publicHandlers: new PublicHandlers(publicService),
+      sessionHandlers: new SessionHandlers(),
       siteHandlers: new SiteHandlers(sitesService),
       eventHandlers: new EventHandlers(eventsService),
       hitHandlers: new HitHandlers(hitsService),

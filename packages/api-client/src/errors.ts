@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@peekaboo/contracts';
+import type { ErrorCode } from '@onekind/peekaboo-contracts';
 
 export class ApiError extends Error {
   constructor(

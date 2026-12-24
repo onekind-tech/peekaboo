@@ -8,10 +8,21 @@ test('durations round before they split into minutes', () => {
 });
 
 test('countries that are not regions have a name too', () => {
-  expect(Format.country('IN')).toBe('🇮🇳 India');
+  expect(Format.country('IN')).toBe('India');
   expect([Format.country('T1'), Format.country('XX'), Format.country('')]).toEqual([
     'Tor',
     'Unknown',
     'Unknown',
+  ]);
+});
+
+test('times ago round down', () => {
+  const ago = (minutes: number) => Format.ago(0, minutes * 60_000);
+  expect([ago(0.9), ago(1), ago(59.9), ago(119), ago(48 * 60)]).toEqual([
+    'just now',
+    '1 minute ago',
+    '59 minutes ago',
+    '1 hour ago',
+    '2 days ago',
   ]);
 });

@@ -1,4 +1,4 @@
-import { schema, type Database, type Hit } from '@peekaboo/db';
+import { schema, type Database, type Hit } from '@onekind/peekaboo-db';
 
 export class HitRepository {
   constructor(private readonly db: Database) {}

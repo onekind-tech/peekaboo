@@ -12,6 +12,8 @@ export interface BeaconClient {
   userAgent: string;
   ip: string;
   country: string;
+  region: string;
+  city: string;
 }
 
 export const beaconLimit = () =>
@@ -27,11 +29,15 @@ export const beaconBody = async <T>(c: Context<Env>, schema: ZodType<T>): Promis
   parse(schema, await c.req.json<unknown>().catch(() => null));
 
 export function beaconClient(c: Context<Env>): BeaconClient {
-  const { cf } = c.req.raw as Request & { cf?: { country?: string } };
+  const { cf } = c.req.raw as Request & {
+    cf?: Partial<Record<'country' | 'region' | 'city', string>>;
+  };
   return {
     origin: c.req.header('origin') ?? '',
     userAgent: c.req.header('user-agent') ?? '',
     ip: c.req.header('cf-connecting-ip') ?? '',
     country: cf?.country ?? '',
+    region: cf?.region ?? '',
+    city: cf?.city ?? '',
   };
 }

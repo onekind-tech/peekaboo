@@ -9,10 +9,23 @@ const BROWSERS: Array<[string, RegExp]> = [
   ['Safari', /Safari/],
 ];
 
+const SYSTEMS: Array<[string, RegExp]> = [
+  ['iOS', /iPhone|iPad|iPod/],
+  ['Android', /Android/],
+  ['Windows', /Windows/],
+  ['ChromeOS', /CrOS/],
+  ['macOS', /Macintosh/],
+  ['Linux', /Linux/],
+];
+
 export const isBot = (userAgent: string): boolean => !userAgent || BOTS.test(userAgent);
 
-export const browserOf = (userAgent: string): string =>
-  BROWSERS.find(([, pattern]) => pattern.test(userAgent))?.[0] ?? 'Other';
+const nameIn = (table: Array<[string, RegExp]>, userAgent: string): string =>
+  table.find(([, pattern]) => pattern.test(userAgent))?.[0] ?? 'Other';
+
+export const browserOf = (userAgent: string): string => nameIn(BROWSERS, userAgent);
+
+export const osOf = (userAgent: string): string => nameIn(SYSTEMS, userAgent);
 
 export function deviceOf(userAgent: string): string {
   if (/iPad|Tablet|Android(?!.*Mobile)/.test(userAgent)) return 'Tablet';
