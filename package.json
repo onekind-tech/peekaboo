@@ -1,0 +1,45 @@
+{
+  "name": "peekaboo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "mkdir -p out && npm run db:migrate && concurrently -k -n web,api \"next dev\" \"wrangler dev --port 8787\"",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "seed": "npm run db:migrate && node scripts/seed.ts",
+    "build": "next build",
+    "preview": "npm run build && npm run db:migrate && wrangler dev --port 8787",
+    "test": "node --test worker/*.test.ts",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p worker",
+    "check": "npm run typecheck && npm test",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "hono": "^5.0.5",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.8.0",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "wrangler": "^4.172.1"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
