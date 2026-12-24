@@ -2,6 +2,7 @@ import { Time } from './time.ts';
 
 const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 const PERCENT = new Intl.NumberFormat('en-US', { style: 'percent' });
+const SHARE = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
 const REGIONS = new Intl.DisplayNames('en', { type: 'region' });
 
 export class Format {
@@ -15,6 +16,10 @@ export class Format {
 
   static percent(share: number): string {
     return PERCENT.format(share);
+  }
+
+  static share(share: number): string {
+    return SHARE.format(share);
   }
 
   static duration(ms: number): string {

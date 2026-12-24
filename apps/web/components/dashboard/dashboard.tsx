@@ -10,6 +10,7 @@ import { useSites, useStats } from '@peekaboo/api-client/react';
 import { DIMENSIONS } from '@peekaboo/contracts';
 import { ActiveFilters } from './active-filters';
 import { Breakdown } from './breakdown';
+import { Events } from './events';
 import { Metrics } from './metrics';
 import { Toolbar } from './toolbar';
 import { TrafficChart } from './traffic-chart';
@@ -18,7 +19,8 @@ export function Dashboard() {
   const sites = useSites();
   const hosts = sites.data?.map((s) => s.host) ?? [];
   const { site, days, filters, set } = useStatsQuery(hosts);
-  const stats = useStats({ site, days, ...filters });
+  const query = { site, days, ...filters };
+  const stats = useStats(query);
 
   const filtered = Object.keys(filters).length > 0;
   const loading = sites.isPending || (Boolean(site) && stats.isPending);
@@ -66,6 +68,7 @@ export function Dashboard() {
               />
             ))}
           </div>
+          <Events query={query} visitors={stats.data.current.visitors} />
           <Text as="p" variant="caption" tone="muted">
             Days are in UTC. No cookies are used, so someone who returns on another day counts as a
             new visitor.

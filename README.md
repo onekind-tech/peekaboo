@@ -4,7 +4,8 @@ Open-source, cookie-free web analytics that runs entirely on your own Cloudflare
 
 - Visitors, pageviews, visits, bounce rate and visit duration, compared with the previous period
 - Pages, sources, countries, browsers and devices; click any row to filter
-- A tracking script under 1 KB that follows single-page navigation
+- Custom events with properties and conversion rates
+- A tracking script of about 1 KB that follows single-page navigation
 
 ## Run locally
 
@@ -39,6 +40,27 @@ Open the Worker's URL, sign in with any username and that password, and add your
 
 ```html
 <script defer src="https://YOUR-WORKER-URL/t.js"></script>
+```
+
+## Custom events
+
+```js
+peekaboo('signup');
+peekaboo('signup', { plan: 'pro', seats: 3 });
+```
+
+Up to 10 properties per event, each a string, number or boolean. Do not send personal data such as names or emails.
+
+`t.js` is deferred, so if you call `peekaboo` while the page is still loading, put this above it. It keeps early calls until the script is ready:
+
+```html
+<script>
+  window.peekaboo =
+    window.peekaboo ||
+    function () {
+      (peekaboo.q = peekaboo.q || []).push(arguments);
+    };
+</script>
 ```
 
 ## Privacy

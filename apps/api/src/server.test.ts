@@ -32,17 +32,22 @@ async function stats(query = ''): Promise<ResponseStatsDto> {
   return ((await res.json()) as { data: ResponseStatsDto }).data;
 }
 
-async function hit(
+async function beacon(
+  path: '/v1/hits' | '/v1/events',
   body: unknown,
   { origin = 'https://www.example.com', ua = CHROME, ip = '1.1.1.1' } = {},
 ): Promise<number> {
   const headers = { origin, 'user-agent': ua, 'cf-connecting-ip': ip };
   const init = { method: 'POST', body: JSON.stringify(body), headers };
-  const res = await server.request('/v1/hits', init, env);
-  // Hits are keyed by visitor and millisecond.
+  const res = await server.request(path, init, env);
+  // Hits and events are keyed by visitor and millisecond.
   await new Promise((resolve) => setTimeout(resolve, 2));
   return res.status;
 }
+
+type BeaconOptions = Parameters<typeof beacon>[2];
+const hit = (body: unknown, options?: BeaconOptions) => beacon('/v1/hits', body, options);
+const track = (body: unknown, options?: BeaconOptions) => beacon('/v1/events', body, options);
 
 const insert = (ts: number, visitor: string, path = '/', source = '') =>
   db
@@ -69,6 +74,7 @@ beforeAll(async () => {
   }
 });
 beforeEach(async () => {
+  await db.delete(schema.events);
   await db.delete(schema.hits);
   await db.delete(schema.sites);
   await db.insert(schema.sites).values([{ host: 'example.com' }, { host: 'other.com' }]);
@@ -108,7 +114,12 @@ test('refuses unknown sites and bad bodies, and ignores bots', async () => {
 });
 
 test('the dashboard needs its password, and stays shut until one is set', async () => {
-  for (const path of ['/', '/v1/stats?site=example.com', '/v1/sites']) {
+  for (const path of [
+    '/',
+    '/v1/stats?site=example.com',
+    '/v1/sites',
+    '/v1/events?site=example.com',
+  ]) {
     const res = await get(path, {});
     expect(res.status).toBe(401);
     expect(res.headers.get('www-authenticate')).toContain('Basic');
@@ -207,4 +218,52 @@ test('sites are added and removed from the dashboard', async () => {
   expect(await (await get('/v1/stats?site=new.dev')).json()).toMatchObject({
     data: { current: { views: 1 } },
   });
+});
+
+test('events report visitors, totals and properties, and follow the filters', async () => {
+  const phone = { ua: IPHONE, ip: '2.2.2.2' };
+  await hit({ path: '/', source: 'https://google.com/' });
+  await hit({ path: '/pricing' });
+  await hit({ path: '/' }, phone);
+  expect(await track({ name: 'signup', props: { plan: 'pro', seats: 3, trial: true } })).toBe(204);
+  expect(await track({ name: 'signup', props: { plan: 'free' } })).toBe(204);
+  expect(await track({ name: 'signup', props: { plan: 'free' } }, phone)).toBe(204);
+  expect(await track({ name: 'a/b & c' }, phone)).toBe(204);
+
+  const read = async (path: string, query = '') => {
+    const res = await get(`/v1/events${path}?site=example.com&${query}`);
+    return ((await res.json()) as { data: unknown }).data;
+  };
+  const signup = (visitors: number, count: number) => ({ name: 'signup', visitors, count });
+  const other = { name: 'a/b & c', visitors: 1, count: 1 };
+
+  expect(await read('')).toEqual([signup(2, 3), other]);
+  expect(await read('', 'source=google.com')).toEqual([signup(1, 2)]);
+  expect(await read('', 'source=google.com&path=/pricing')).toEqual([signup(1, 2)]);
+  expect(await read('', 'source=')).toEqual([other, signup(1, 1)]);
+  expect(await read('', 'device=Mobile')).toEqual([other, signup(1, 1)]);
+  expect(await read('/signup/props')).toEqual([
+    { key: 'plan', value: 'free', visitors: 2, count: 2 },
+    { key: 'plan', value: 'pro', visitors: 1, count: 1 },
+    { key: 'seats', value: '3', visitors: 1, count: 1 },
+    { key: 'trial', value: 'true', visitors: 1, count: 1 },
+  ]);
+  expect(await read(`/${encodeURIComponent('a/b & c')}/props`)).toEqual([]);
+  expect((await stats()).current.views).toBe(3);
+});
+
+test('refuses malformed events, unknown sites and bots', async () => {
+  const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`k${i}`, i]));
+  for (const bad of [
+    {},
+    { name: ' ' },
+    { name: 'x', props: { a: {} } },
+    { name: 'x', props: many },
+  ]) {
+    expect(await track(bad)).toBe(400);
+  }
+  expect(await track({ name: 'x' }, { origin: 'https://evil.com' })).toBe(403);
+  expect(await track({ name: 'x' }, { ua: 'Googlebot/2.1' })).toBe(204);
+  const res = await get('/v1/events?site=example.com');
+  expect(await res.json()).toEqual({ success: true, data: [] });
 });

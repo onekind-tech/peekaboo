@@ -25,8 +25,12 @@ const insert = env.DB.prepare(
   `INSERT OR IGNORE INTO hits (site, ts, visitor, path, source, country, browser, device)
    VALUES ('localhost', ?, ?, ?, ?, ?, ?, ?)`,
 );
+const insertEvent = env.DB.prepare(
+  `INSERT OR IGNORE INTO events (site, ts, visitor, name, props) VALUES ('localhost', ?, ?, ?, ?)`,
+);
 const now = Date.now();
 const hits = [];
+const events = [];
 
 for (let i = 0; i < VISITS; i++) {
   let ts = Math.floor(now - Math.random() ** 1.3 * 90 * Time.DAY);
@@ -38,12 +42,21 @@ for (let i = 0; i < VISITS; i++) {
     source = '';
     ts += Math.floor(Math.random() * 3 * Time.MINUTE) + Time.SECOND;
   } while (Math.random() < 0.55 && ts < now);
+  if (Math.random() < 0.08 && ts < now) {
+    const props = JSON.stringify({ plan: pick(['free', 'pro', 'team']) });
+    events.push(insertEvent.bind(ts, visitor, 'signup', props));
+  }
+  if (Math.random() < 0.15 && ts < now) {
+    events.push(insertEvent.bind(ts, visitor, 'newsletter', '{}'));
+  }
 }
 
 await env.DB.batch([
   env.DB.prepare("INSERT OR IGNORE INTO sites (host) VALUES ('localhost')"),
   env.DB.prepare("DELETE FROM hits WHERE visitor LIKE 'seed-%'"),
+  env.DB.prepare("DELETE FROM events WHERE visitor LIKE 'seed-%'"),
 ]);
-for (let i = 0; i < hits.length; i += 500) await env.DB.batch(hits.slice(i, i + 500));
+const rows = [...hits, ...events];
+for (let i = 0; i < rows.length; i += 500) await env.DB.batch(rows.slice(i, i + 500));
 await dispose();
-console.log(`Seeded ${hits.length} pageviews for localhost`);
+console.log(`Seeded ${hits.length} pageviews and ${events.length} events for localhost`);

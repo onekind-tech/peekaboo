@@ -8,6 +8,7 @@ import {
   type ResponseStatsDto,
 } from '../../../shared/dto/stats.dto.ts';
 import type { SitesService } from '../../sites/sites-service/sites.service.ts';
+import { rangeOf } from '../range.ts';
 import type { StatsRepository } from '../stats-repository/stats.repository.ts';
 
 export class StatsService {
@@ -21,10 +22,7 @@ export class StatsService {
     await this.sitesService.requireSite(site);
 
     const now = Date.now();
-    const step = days === '1' ? Time.HOUR : Time.DAY;
-    const buckets = days === '1' ? 24 : Number(days);
-    const first = Math.floor(now / step) - buckets + 1;
-    const start = first * step;
+    const { step, buckets, first, start } = rangeOf(days, now);
     const span = buckets * step;
 
     const [groups, online] = await Promise.all([

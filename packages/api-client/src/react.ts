@@ -29,6 +29,23 @@ export const useStats = (query: StatsQuery) =>
     placeholderData: keepPreviousData,
   });
 
+export const useEvents = (query: StatsQuery) =>
+  useQuery({
+    queryKey: queryKeys.events(query),
+    queryFn: () => api.call(api.rpc.v1.events.$get({ query })),
+    enabled: Boolean(query.site),
+    placeholderData: keepPreviousData,
+  });
+
+export const useEventProps = (query: StatsQuery, name: string) =>
+  useQuery({
+    queryKey: queryKeys.eventProps(query, name),
+    queryFn: () =>
+      api.call(
+        api.rpc.v1.events[':name'].props.$get({ param: { name: encodeURIComponent(name) }, query }),
+      ),
+  });
+
 function useInvalidating<V, R>(key: QueryKey, run: (vars: V) => Promise<R>) {
   const cache = useQueryClient();
   return useMutation({
