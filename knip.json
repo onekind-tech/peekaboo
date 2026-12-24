@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["lint-staged"],
+  "workspaces": {
+    "apps/api": { "entry": ["scripts/*.ts"] },
+    "apps/web": { "entry": ["public/t.js"] }
+  }
+}

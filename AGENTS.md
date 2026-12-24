@@ -1,17 +1,71 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md
 
-## This is NOT the Next.js you know
+How to work in this repo. What the product is and how to run it live in `README.md`; this file is the rules.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Layout
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+```
+apps/
+  api/   Hono on a Cloudflare Worker; also serves the exported dashboard
+  web/   Next.js dashboard (static export) and the tracking script, public/t.js
+packages/
+  contracts/   types and constants used by both the api and the dashboard
+  shared/      pure helpers (time, formatting) with no dependencies
+  db/          Drizzle models and D1 migrations
+  api-client/  typed Hono RPC client and React Query hooks
+  config/      base tsconfig
+```
 
-<!-- END:nextjs-agent-rules -->
+## Code style
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+- Minimal comments. None that narrate the code. A rule of the product may be one short plain sentence. Tool directives and `ponytail:` stay.
+- No abstraction with one implementation, no options nobody passes, no types nobody uses.
+- One intent per write endpoint.
+- A field is optional or nullable only when its absence means something; otherwise give it a default.
+- Packages are consumed as TypeScript source; there is no build step for them.
+- oxfmt: 100 columns, imports sorted.
 
-## Next.js upgrade reminders
+## API (`apps/api/src`)
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+```
+domains/<domain>/   handlers/, <x>-service/, <x>-repository/, errors.ts
+shared/dto/         request schemas, response DTOs and mappers, one file per resource
+internal/           http (auth, validate, env, error handlers), errors
+bootstrap.ts        all wiring
+routes.ts           every route, one table
+```
 
-<!-- END:nextjs-agent-upgrade -->
+| Layer      | Does                                                      | Never                     |
+| ---------- | --------------------------------------------------------- | ------------------------- |
+| handler    | validate, call one service method, `c.json(success(...))` | business logic, DB access |
+| service    | business rules, mapping to response DTOs                  | raw queries, HTTP types   |
+| repository | Drizzle queries                                           | business rules            |
+
+- Request schemas are `Request<Name>Dto`, responses `Response<Name>Dto` with a `toResponse<Name>Dto` mapper.
+- Domain A may call domain B's service, never its repository.
+- Errors come from per-domain factories in `errors.ts`, built on `internal/errors.ts`. `findOptionalX` returns `undefined`.
+- D1 has no interactive transactions. Writes that belong together go in one `db.batch` in the repository.
+- New endpoint: DTO, repository, service, handler, `bootstrap.ts`, `routes.ts` (`auth` unless public), then a hook in `api-client/src/react.ts`.
+- Schema change: edit `packages/db/src/models`, run `pnpm db:generate`, read the SQL. `hits` is `WITHOUT ROWID`, which Drizzle cannot express, so a migration that recreates it must add that by hand.
+
+## Dashboard (`apps/web`)
+
+- Pages only assemble components. Reuse `components/ui` and `components/common` first.
+- Copy uses `<Text as variant tone>`. No arbitrary font sizes.
+- Imports across folders go through `@/`.
+- Data comes from hooks in `@peekaboo/api-client/react`; response types are inferred from the API's routes.
+- The site, range and filters live in the URL.
+- Paths and sources are written by visitors: render them as text, never as HTML or links.
+
+## Checks
+
+```bash
+pnpm check
+```
+
+Type check, lint, format, knip and tests. The pre-commit hook runs lint-staged; CI runs everything.
+
+## Git
+
+- Commit or push only when asked.
+- No `Co-Authored-By` or other AI attribution in commits or PRs.

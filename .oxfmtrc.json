@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "objectWrap": "collapse",
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "semi": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/.next",
+    "**/out",
+    "**/.wrangler",
+    "**/next-env.d.ts",
+    "**/node_modules",
+    "**/migrations",
+    "pnpm-lock.yaml",
+    "apps/web/components/ui"
+  ],
+  "sortImports": {
+    "newlinesBetween": false,
+    "groups": [
+      ["builtin", "external", "internal", "subpath", "unknown"],
+      ["parent", "sibling", "index"]
+    ]
+  }
+}

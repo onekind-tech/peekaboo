@@ -1,42 +1,41 @@
 # Peekaboo
 
-Open-source, cookie-free web analytics that runs entirely on Cloudflare: one Worker and one D1 database.
+Open-source, cookie-free web analytics that runs entirely on your own Cloudflare account: one Worker and one D1 database. Track as many sites as you like.
 
-- `worker/`: Hono API (`POST /api/hit`, `GET /api/stats`, `POST` and `DELETE /api/sites`)
-- `app/`, `components/`: Next.js dashboard (shadcn/ui, Tailwind), exported as static files the Worker serves
-- `public/t.js`: the tracking script
+- Visitors, pageviews, visits, bounce rate and visit duration, compared with the previous period
+- Pages, sources, countries, browsers and devices; click any row to filter
+- A tracking script under 1 KB that follows single-page navigation
 
 ## Run locally
 
-Needs Node 22.18 or newer.
+Needs Node 22.18 or newer and pnpm 9.
 
 ```sh
-npm install
-cp .dev.vars.example .dev.vars   # the local dashboard password
-npm run seed                     # optional: 90 days of made-up traffic
-npm run dev                      # http://localhost:3000, any username
+pnpm install
+cp apps/api/.dev.vars.example apps/api/.dev.vars   # the local dashboard password
+pnpm seed                                          # optional: 90 days of made-up traffic
+pnpm dev                                           # http://localhost:3000, any username
 ```
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Dashboard with hot reload on :3000, API on :8787 |
-| `npm run preview` | Production build served by the Worker on :8787 |
-| `npm run seed` | Replaces the made-up traffic in the local database |
-| `npm test` | Runs the API against a throwaway local D1 |
-| `npm run check` | Type check and tests |
+| Command            | What it does                                       |
+| ------------------ | -------------------------------------------------- |
+| `pnpm dev`         | Dashboard with hot reload on :3000, API on :8787   |
+| `pnpm preview`     | Production build served by the Worker on :8787     |
+| `pnpm seed`        | Replaces the made-up traffic in the local database |
+| `pnpm test`        | Runs the API against a throwaway local D1          |
+| `pnpm check`       | Types, lint, format, unused code and tests         |
+| `pnpm db:generate` | Writes a migration after a change to the models    |
 
-To try the tracker locally, add `<script defer src="http://localhost:8787/t.js"></script>` to any page
-served from `localhost` (add `localhost` under **Sites** first, or run the seed) while `npm run preview` is running.
+To try the tracker locally, run `pnpm preview`, add `localhost` under **Sites**, and put `<script defer src="http://localhost:8787/t.js"></script>` in any page served from `localhost`.
 
 ## Deploy
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create peekaboo`, then paste the printed id into `database_id` in `wrangler.jsonc`
-3. `npm run deploy`
-4. `npx wrangler secret put DASH_PASSWORD`. Use a long random one. Until it is set, the dashboard refuses everyone.
+1. `pnpm --filter @peekaboo/api exec wrangler login`
+2. `pnpm --filter @peekaboo/api exec wrangler d1 create peekaboo`, then paste the printed id into `database_id` in `apps/api/wrangler.jsonc`
+3. `pnpm run deploy`
+4. `pnpm --filter @peekaboo/api exec wrangler secret put DASH_PASSWORD`. Use a long random one. Until it is set, the dashboard refuses everyone.
 
-Open the Worker's URL, sign in with any username and that password, and add your sites (as many as you like)
-under **Sites**. Then add this to every page you want to track:
+Open the Worker's URL, sign in with any username and that password, and add your sites under **Sites**. Then add this to every page you want to track:
 
 ```html
 <script defer src="https://YOUR-WORKER-URL/t.js"></script>
@@ -44,8 +43,7 @@ under **Sites**. Then add this to every page you want to track:
 
 ## Privacy
 
-No cookies or local storage. Visitors are counted by a hash of IP, user agent, site and a random salt.
-The salt is deleted when the first hit of the next UTC day arrives. IPs and user agents are never stored.
+No cookies or local storage. Visitors are counted by a hash of IP, user agent, site and a random salt. The salt is deleted when the first hit of the next UTC day arrives. IPs and user agents are never stored.
 
 ## License
 
