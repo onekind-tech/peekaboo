@@ -33,6 +33,7 @@ export function buildRoutes({ handlers: h }: App) {
     .get('/v1/stats/breakdown', auth, ...h.statsHandlers.breakdown)
     .get('/v1/stats/export', auth, ...h.statsHandlers.export)
     .get('/v1/stats/last-visit', auth, ...h.statsHandlers.lastVisit)
+    .get('/v1/stats/online', auth, ...h.statsHandlers.online)
     .get('/v1/stats/sites', auth, ...h.statsHandlers.sites)
     .get('/v1/events', auth, ...h.eventHandlers.list)
     .get('/v1/events/:name', auth, ...h.eventHandlers.get)

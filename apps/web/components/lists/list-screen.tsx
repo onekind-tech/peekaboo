@@ -193,20 +193,24 @@ function Rows({ tab, onClearSearch }: RowsProps) {
           {Format.count(skipped + 1)} to {Format.count(skipped + rows.length)} of{' '}
           {Format.count(total)}
         </Text>
-        <Button
-          variant="outline"
-          disabled={page === 1}
-          onClick={() => view.set({ page: String(page - 1) })}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          disabled={skipped + rows.length >= total}
-          onClick={() => view.set({ page: String(page + 1) })}
-        >
-          Next
-        </Button>
+        {total > PAGE_SIZE && (
+          <>
+            <Button
+              variant="outline"
+              disabled={page === 1}
+              onClick={() => view.set({ page: String(page - 1) })}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              disabled={skipped + rows.length >= total}
+              onClick={() => view.set({ page: String(page + 1) })}
+            >
+              Next
+            </Button>
+          </>
+        )}
       </div>
     </>
   );

@@ -96,8 +96,8 @@ function SiteList({ sites }: { sites: SiteStatsView[] }) {
             Sites
           </Text>
           <Text as="p" tone="muted">
-            {sites.length} {sites.length === 1 ? 'site' : 'sites'}, {Format.count(total)} visitors
-            in the last 24 hours
+            {sites.length} {Format.plural(sites.length, 'site')}, {Format.count(total)}{' '}
+            {Format.plural(total, 'visitor')} in the last 24 hours
           </Text>
         </div>
         {sites.length > 1 && (
@@ -171,7 +171,7 @@ const SiteRows = ({ sites }: { sites: SiteStatsView[] }) => (
             />
             <span className="text-right text-xl font-semibold tracking-[-0.015em] max-desk:row-span-2 max-desk:row-start-1">
               {Format.count(site.visitors)}
-              <span className="sr-only"> visitors</span>
+              <span className="sr-only"> {Format.plural(site.visitors, 'visitor')}</span>
             </span>
             <span className="flex justify-end text-right max-desk:col-start-3 max-desk:row-span-2 max-desk:row-start-1">
               <SiteDelta site={site} />
@@ -194,7 +194,7 @@ const OnlySite = ({ site }: { site: SiteStatsView }) => (
         <span className="mr-auto text-xl font-semibold">{site.host}</span>
         <Text variant="display">{Format.count(site.visitors)}</Text>
         <span className="flex flex-col">
-          <Text>visitors in the last 24 hours</Text>
+          <Text>{Format.plural(site.visitors, 'visitor')} in the last 24 hours</Text>
           <SiteDelta site={site} />
         </span>
       </span>

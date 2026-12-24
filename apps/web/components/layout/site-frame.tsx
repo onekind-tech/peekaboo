@@ -11,7 +11,7 @@ import { useTimezone } from '@/hooks/use-timezone';
 import { useView } from '@/hooks/use-view';
 import { SECTIONS } from '@/lib/sections';
 import { cn } from '@/lib/utils';
-import { useStats } from '@onekind/peekaboo-api-client/react';
+import { useOnline, useStats } from '@onekind/peekaboo-api-client/react';
 import { Format } from '@onekind/peekaboo-shared';
 import Link from 'next/link';
 import { redirect, usePathname } from 'next/navigation';
@@ -21,6 +21,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   const view = useView();
   const timezone = Format.timezone(useTimezone());
   const stats = useStats(view.query);
+  const online = useOnline(view.site);
   const current = usePathname().split('/')[1] ?? '';
   if (!view.site || stats.error?.status === 404) redirect('/sites');
   return (
@@ -49,12 +50,12 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <Text className="ml-auto flex items-center gap-2 font-medium whitespace-nowrap">
-          {stats.data && (
+          {online.data && (
             <>
               <span className="max-desk:hidden">
-                <OnlineEyes glowing={stats.data.online > 0} />
+                <OnlineEyes glowing={online.data.visitors > 0} />
               </span>
-              {Format.count(stats.data.online)} online now
+              {Format.count(online.data.visitors)} online now
             </>
           )}
         </Text>

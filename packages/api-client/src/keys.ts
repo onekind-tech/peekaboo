@@ -7,6 +7,7 @@ export const queryKeys = {
   sites: () => ['sites'] as const,
   siteStats: () => ['sites', 'stats'] as const,
   lastVisit: (site: string) => ['last-visit', site] as const,
+  online: (site: string) => ['online', site] as const,
   stats: (query: StatsQuery) => ['stats', query.site, query] as const,
   breakdown: (query: BreakdownQuery) => ['breakdown', query.site, query] as const,
   events: (query: StatsQuery) => ['events', query.site, query] as const,

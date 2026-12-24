@@ -19,7 +19,10 @@ export function TimezoneForm({ timezone }: { timezone: string | null }) {
   const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [chosen, setChosen] = useState(timezone ?? own);
   const [open, setOpen] = useState(false);
-  const names = [...new Set([own, 'UTC', ...Intl.supportedValuesOf('timeZone')])];
+  const all = Intl.supportedValuesOf('timeZone').toSorted((a, b) =>
+    Format.timezone(a).localeCompare(Format.timezone(b)),
+  );
+  const names = [...new Set([own, 'UTC', ...all])];
   return (
     <>
       <div className="flex flex-wrap gap-2">
@@ -41,6 +44,7 @@ export function TimezoneForm({ timezone }: { timezone: string | null }) {
                   <CommandItem
                     key={name}
                     value={Format.timezone(name)}
+                    keywords={[name]}
                     className="min-h-11 text-base desk:min-h-9"
                     onSelect={() => {
                       setChosen(name);

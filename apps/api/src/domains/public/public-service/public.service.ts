@@ -33,7 +33,7 @@ export class PublicService {
       throw PublicErrors.notReady();
     }
     const query = { site: host, range };
-    const [{ online: _, ...stats }, events, { timezone }] = await Promise.all([
+    const [stats, events, { timezone }] = await Promise.all([
       this.statsService.get(query),
       this.eventsService.list(query),
       this.settingsService.clock(),

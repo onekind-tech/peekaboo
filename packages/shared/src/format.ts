@@ -20,9 +20,36 @@ const UTC_DATE = new Intl.DateTimeFormat('en-GB', {
 const AGO = new Intl.RelativeTimeFormat('en');
 const REGIONS = new Intl.DisplayNames('en', { type: 'region' });
 
+// Browsers still list these timezones by their old names.
+const RENAMED: Record<string, string> = {
+  'Africa/Asmera': 'Africa/Asmara',
+  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+  'America/Catamarca': 'America/Argentina/Catamarca',
+  'America/Coral_Harbour': 'America/Atikokan',
+  'America/Cordoba': 'America/Argentina/Cordoba',
+  'America/Godthab': 'America/Nuuk',
+  'America/Indianapolis': 'America/Indiana/Indianapolis',
+  'America/Jujuy': 'America/Argentina/Jujuy',
+  'America/Louisville': 'America/Kentucky/Louisville',
+  'America/Mendoza': 'America/Argentina/Mendoza',
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Atlantic/Faeroe': 'Atlantic/Faroe',
+  'Europe/Kiev': 'Europe/Kyiv',
+  'Pacific/Enderbury': 'Pacific/Kanton',
+  'Pacific/Ponape': 'Pacific/Pohnpei',
+  'Pacific/Truk': 'Pacific/Chuuk',
+};
+
 export class Format {
   static count(n: number): string {
     return n.toLocaleString('en-US');
+  }
+
+  static plural(n: number, word: string): string {
+    return n === 1 ? word : `${word}s`;
   }
 
   static percent(share: number): string {
@@ -56,7 +83,7 @@ export class Format {
   }
 
   static timezone(name: string): string {
-    return name.replaceAll('_', ' ');
+    return (RENAMED[name] ?? name).replaceAll('_', ' ');
   }
 
   // Cloudflare sends XX for an unknown country and T1 for Tor.

@@ -15,6 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 5_000,
+            refetchOnWindowFocus: false,
             retry: (failures, error) => error.status >= 500 && failures < 2,
           },
         },

@@ -124,7 +124,7 @@ function Goals({ host }: { host: string }) {
             <Line
               key={name}
               title={name}
-              about={`${Format.count(visitors)} ${visitors === 1 ? 'visitor' : 'visitors'} in the last 30 days`}
+              about={`${Format.count(visitors)} ${Format.plural(visitors, 'visitor')} in the last 30 days`}
             >
               <Button
                 variant="outline"

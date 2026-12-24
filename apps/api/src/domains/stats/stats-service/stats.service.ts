@@ -10,6 +10,7 @@ import {
   type RequestStatsQueryDto,
   type ResponseBreakdownDto,
   type ResponseLastVisitDto,
+  type ResponseOnlineDto,
   type ResponseSiteStatsDto,
   type ResponseStatsDto,
 } from '../../../shared/dto/stats.dto.ts';
@@ -38,10 +39,7 @@ export class StatsService {
 
   async get(query: RequestStatsQueryDto): Promise<ResponseStatsDto> {
     const scope = await this.scopeOf(query);
-    const [groups, online] = await Promise.all([
-      this.groups(scope),
-      this.statsRepository.online(scope.site, Date.now() - ONLINE_MS),
-    ]);
+    const groups = await this.groups(scope);
 
     const total = (current: 0 | 1) =>
       toResponseStatsTotalsDto(groups.find((g) => g.dim === 'total' && g.name === current));
@@ -54,13 +52,14 @@ export class StatsService {
     const top = (dim: TopDimension) =>
       groups.filter((g) => g.dim === dim).map(toResponseStatsRowDto);
 
+    const previous = total(0);
+
     return {
-      online,
       current: total(1),
-      previous: total(0),
+      previous,
       unit: scope.period.unit,
       series: series('bucket'),
-      previousSeries: query.range === 'all' ? null : series('previous'),
+      previousSeries: previous.visitors ? series('previous') : null,
       top: {
         path: top('path'),
         source: top('source'),
@@ -116,6 +115,11 @@ export class StatsService {
   async lastVisit(site: string): Promise<ResponseLastVisitDto> {
     await this.sitesService.requireSite(site);
     return { lastHitAt: await this.statsRepository.lastHitAt(site) };
+  }
+
+  async online(site: string): Promise<ResponseOnlineDto> {
+    await this.sitesService.requireSite(site);
+    return { visitors: await this.statsRepository.online(site, Date.now() - ONLINE_MS) };
   }
 
   async sites(): Promise<ResponseSiteStatsDto[]> {

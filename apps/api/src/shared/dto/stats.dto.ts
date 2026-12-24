@@ -65,6 +65,10 @@ export interface ResponseLastVisitDto {
   lastHitAt: number | null;
 }
 
+export interface ResponseOnlineDto {
+  visitors: number;
+}
+
 export interface ResponseStatsTotalsDto {
   visitors: number;
   views: number;
@@ -85,12 +89,11 @@ export interface ResponseStatsRowDto {
 }
 
 export interface ResponseStatsDto {
-  online: number;
   current: ResponseStatsTotalsDto;
   previous: ResponseStatsTotalsDto;
   unit: Unit;
   series: ResponseStatsPointDto[];
-  // Null for all time, which has no earlier period.
+  // Null when nothing was recorded in the earlier period.
   previousSeries: ResponseStatsPointDto[] | null;
   top: Record<TopDimension, ResponseStatsRowDto[]>;
 }

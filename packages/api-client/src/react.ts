@@ -38,6 +38,16 @@ export const useLastVisit = (site: string, { waiting = false } = {}) =>
     refetchInterval: ({ state }) => (waiting && !state.data?.lastHitAt ? 3000 : false),
   });
 
+// The only number kept fresh while a page stays open. It reads just the last few minutes of visits.
+export const useOnline = (site: string) =>
+  useQuery({
+    queryKey: queryKeys.online(site),
+    queryFn: () => api.call(api.rpc.v1.stats.online.$get({ query: { site } })),
+    enabled: Boolean(site),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+
 export const useStats = (query: StatsQuery) =>
   useQuery({
     queryKey: queryKeys.stats(query),

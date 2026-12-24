@@ -11,6 +11,6 @@ export interface ResponsePublicDto {
   host: string;
   updatedAt: number;
   timezone: string;
-  stats: Omit<ResponseStatsDto, 'online'>;
+  stats: ResponseStatsDto;
   events: ResponseEventDto[];
 }

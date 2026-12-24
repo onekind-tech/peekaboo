@@ -52,7 +52,7 @@ export interface ResponseEventDetailDto {
   current: ResponseEventCountsDto;
   previous: ResponseEventCountsDto;
   series: ResponseEventPointDto[];
-  // Null for all time, which has no earlier period.
+  // Null when nothing was recorded in the earlier period.
   previousSeries: ResponseEventPointDto[] | null;
 }
 

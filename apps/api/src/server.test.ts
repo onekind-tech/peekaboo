@@ -137,7 +137,8 @@ test('records hits and reports them for every range', async () => {
     ['all', new Date().getUTCHours() + 1],
   ] as const) {
     const s = await stats(`range=${range}`);
-    expect([s.online, s.current.views, s.current.visitors]).toEqual([2, 3, 2]);
+    expect([s.current.views, s.current.visitors]).toEqual([3, 2]);
+    expect(s.previousSeries).toBeNull();
     expect(s.series).toHaveLength(buckets);
     expect(s.series.reduce((sum, p) => sum + p.views, 0)).toBe(3);
     expect(s.top.path[0]).toEqual({ name: '/', views: 2, visitors: 2 });
@@ -457,7 +458,6 @@ test('a public link serves stored snapshots of one site until it is turned off',
       events: [{ name: 'signup', visitors: 1 }],
     },
   });
-  expect(first).not.toHaveProperty('data.stats.online');
   expect((await open('range=custom&from=2026-01-01&to=2026-01-02')).status).toBe(400);
 
   await hit({ path: '/' });
@@ -608,6 +608,13 @@ test('the scheduled run stores finished days, but not today', async () => {
   expect(stored.filter((row) => row.dim === 'total')).toMatchObject([
     { day: today - Time.DAY, visitors: 1, views: 1 },
   ]);
+});
+
+test('online counts the visitors of the last 5 minutes', async () => {
+  await insert(Date.now() - 6 * Time.MINUTE, 'gone');
+  await insert(Date.now() - 4 * Time.MINUTE, 'here');
+  await insert(Date.now(), 'here');
+  expect(await read('/v1/stats/online?site=example.com')).toEqual({ visitors: 1 });
 });
 
 test('the last visit is null until one arrives', async () => {

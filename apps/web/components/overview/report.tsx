@@ -8,7 +8,7 @@ import { Format } from '@onekind/peekaboo-shared';
 import { useState } from 'react';
 
 interface ReportProps {
-  stats: Omit<StatsView, 'online'>;
+  stats: StatsView;
   events: EventView[];
   rangeLabel: string;
   // Left out on the public dashboard, which has no sections and no filters.

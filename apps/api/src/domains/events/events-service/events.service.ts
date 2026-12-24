@@ -61,8 +61,9 @@ export class EventsService {
       current: toResponseEventCountsDto(current.get(null)),
       previous: toResponseEventCountsDto(previous.get(null)),
       series: seriesOf(scope.period, current, toResponseEventPointDto),
-      previousSeries:
-        query.range === 'all' ? null : seriesOf(scope.period, previous, toResponseEventPointDto),
+      previousSeries: previous.size
+        ? seriesOf(scope.period, previous, toResponseEventPointDto)
+        : null,
     };
   }
 

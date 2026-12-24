@@ -32,6 +32,10 @@ export class StatsHandlers {
     c.json(success(await this.statsService.lastVisit(c.req.valid('query').site))),
   );
 
+  readonly online = factory.createHandlers(validate('query', RequestSiteQueryDto), async (c) =>
+    c.json(success(await this.statsService.online(c.req.valid('query').site))),
+  );
+
   readonly sites = factory.createHandlers(async (c) =>
     c.json(success(await this.statsService.sites())),
   );
