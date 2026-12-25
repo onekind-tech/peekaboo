@@ -156,13 +156,13 @@ function Goals({ host }: { host: string }) {
           placeholder="Event name, such as signup"
           maxLength={100}
           required
-          className="w-65 max-desk:text-[16px]"
+          className="w-65"
         />
         <Button type="submit" variant="outline" disabled={setGoal.isPending}>
           Add goal
         </Button>
       </form>
-      <ErrorText error={setGoal.error} />
+      <ErrorText>{setGoal.error?.describe()}</ErrorText>
     </Section>
   );
 }
@@ -199,7 +199,7 @@ function PublicLink({ site: { host, publicId } }: { site: SiteView }) {
           </Text>
         </>
       )}
-      <ErrorText error={setPublicLink.error} />
+      <ErrorText>{setPublicLink.error?.describe()}</ErrorText>
     </Section>
   );
 }

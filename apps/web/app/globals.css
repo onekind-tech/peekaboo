@@ -94,8 +94,6 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -107,13 +105,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-border: var(--sidebar-border);
   --color-link: var(--link);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -125,10 +120,6 @@
   --color-chart-prev: var(--chart-prev);
   --color-chart-area: var(--chart-area);
   --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-login-ground: var(--login-ground);
   --color-login-eyes: var(--login-eyes);
 }
@@ -157,24 +148,15 @@
   --chart-area: rgba(0, 108, 147, 0.09);
   --grid: #e6eced;
   --chart-1: #006c93;
-  --chart-2: #c27400;
-  --chart-3: #b8364f;
-  --chart-4: #7a4fb5;
-  --chart-5: #4f8a10;
   --login-ground: #ffcf33;
   --login-eyes: #132226;
   --shadow: 0 8px 28px rgba(19, 34, 38, 0.16);
-  --card: var(--background);
-  --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --destructive: var(--negative);
-  --destructive-foreground: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-border: var(--border);
 }
 
 .dark {
@@ -191,7 +173,6 @@
   --primary-foreground: #131210;
   --ring: #ffcf33;
   --link: #ffcf33;
-  --brand: #ffcf33;
   --brand-foreground: #131210;
   --bar: rgba(255, 207, 51, 0.12);
   --bar-hover: rgba(255, 207, 51, 0.2);
@@ -201,24 +182,9 @@
   --chart-area: rgba(255, 207, 51, 0.12);
   --grid: rgba(255, 255, 255, 0.07);
   --chart-1: #ffcf33;
-  --chart-2: #6e8bff;
-  --chart-3: #d9628a;
-  --chart-4: #9a78d6;
-  --chart-5: #6e9e2f;
   --login-ground: #131210;
   --login-eyes: #ffcf33;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
-  --card: var(--background);
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
-  --destructive: var(--negative);
-  --destructive-foreground: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-border: var(--border);
 }
 
 /* The page gutter: content is at most 1240px wide. */

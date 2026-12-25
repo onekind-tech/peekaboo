@@ -1,5 +1,6 @@
 'use client';
 
+import { Footnote } from '@/components/common/footnote';
 import { SearchInput } from '@/components/common/search-input';
 import { PlainFrame } from '@/components/layout/plain-frame';
 import { TimezoneForm } from '@/components/settings/timezone-form';
@@ -10,6 +11,7 @@ import { DidNotLoad, StateMessage } from '@/components/stats/state-message';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
+import { overviewUrl } from '@/lib/links';
 import { cn } from '@/lib/utils';
 import type { SiteStatsView } from '@onekind/peekaboo-api-client';
 import { useSettings, useSiteStats } from '@onekind/peekaboo-api-client/react';
@@ -20,8 +22,6 @@ import { useState } from 'react';
 
 // So few are found at a glance, without a search.
 const FEW_SITES = 6;
-
-const hrefOf = (host: string) => `/overview?${new URLSearchParams({ site: host })}`;
 
 const AddSite = () => (
   <Link href="/sites/new" className={cn(buttonVariants())}>
@@ -55,10 +55,7 @@ export function Sites() {
       ) : (
         <SiteList sites={sites.data} />
       )}
-      <Text as="p" variant="note" tone="muted" className="mt-auto pt-2">
-        The change compares the last 24 hours with the 24 hours before. No cookies are used, so
-        someone who returns on another day counts as a new visitor.
-      </Text>
+      <Footnote>The change compares the last 24 hours with the 24 hours before.</Footnote>
     </PlainFrame>
   );
 }
@@ -128,7 +125,7 @@ const SiteCards = ({ sites }: { sites: SiteStatsView[] }) => (
     {sites.map((site) => (
       <li key={site.host}>
         <Link
-          href={hrefOf(site.host)}
+          href={overviewUrl(site.host)}
           className="flex flex-col gap-3 overflow-hidden rounded-lg border bg-sidebar pt-4 transition-colors hover:border-muted-foreground"
         >
           <span className="flex items-start justify-between gap-4 px-5">
@@ -164,7 +161,7 @@ const SiteDelta = ({ site: { visitors, previousVisitors } }: { site: SiteStatsVi
 
 const OnlySite = ({ site }: { site: SiteStatsView }) => (
   <>
-    <Link href={hrefOf(site.host)} className="flex flex-col gap-5 border-y pt-7">
+    <Link href={overviewUrl(site.host)} className="flex flex-col gap-5 border-y pt-7">
       <span className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <span className="mr-auto text-xl font-semibold">{site.host}</span>
         <Text variant="display">{Format.count(site.visitors)}</Text>

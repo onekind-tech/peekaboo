@@ -80,11 +80,7 @@ function AddFilter() {
             <CommandList className="pt-1">
               <CommandEmpty>No such filter</CommandEmpty>
               {FILTER_KINDS.map((k) => (
-                <CommandItem
-                  key={k}
-                  className="min-h-11 text-base desk:min-h-9"
-                  onSelect={() => setKind(k)}
-                >
+                <CommandItem key={k} onSelect={() => setKind(k)}>
                   {FILTER_LABELS[k]}
                 </CommandItem>
               ))}
@@ -147,7 +143,6 @@ function ValueList({ kind, rows, onDone }: ValueListProps) {
             <CommandItem
               key={label}
               value={label}
-              className="min-h-11 text-base desk:min-h-9"
               onSelect={() => {
                 setFilter(kind, name, country);
                 onDone();

@@ -28,7 +28,7 @@ export function SiteSwitcher() {
           />
         }
       >
-        <span className="truncate max-desk:text-[16px]">{site}</span>
+        <span className="truncate max-desk:text-md">{site}</span>
         <ChevronsUpDownIcon />
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} className="w-72 p-0">
@@ -51,7 +51,6 @@ function SiteOptions({ onDone }: { onDone: () => void }) {
           <CommandItem
             key={host}
             value={host}
-            className="min-h-11 text-base desk:min-h-9"
             onSelect={() => {
               set({ site: host });
               onDone();

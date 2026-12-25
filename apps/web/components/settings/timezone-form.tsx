@@ -45,7 +45,6 @@ export function TimezoneForm({ timezone }: { timezone: string | null }) {
                     key={name}
                     value={Format.timezone(name)}
                     keywords={[name]}
-                    className="min-h-11 text-base desk:min-h-9"
                     onSelect={() => {
                       setChosen(name);
                       setOpen(false);
@@ -65,7 +64,7 @@ export function TimezoneForm({ timezone }: { timezone: string | null }) {
           Save
         </Button>
       </div>
-      <ErrorText error={setTimezone.error} />
+      <ErrorText>{setTimezone.error?.describe()}</ErrorText>
     </>
   );
 }

@@ -290,8 +290,8 @@ export default function Page() {
                   {EVENT_CALL}
                 </Code>
                 <div>
-                  <DataRow label="newsletter" value="259" detail="18%" bar={0.62} />
-                  <DataRow label="signup" value="130" detail="9%" bar={0.31} />
+                  <DataRow label="newsletter" value="259" detail="18.0%" bar={0.62} />
+                  <DataRow label="signup" value="130" detail="9.0%" bar={0.31} />
                 </div>
               </div>
             </Card>

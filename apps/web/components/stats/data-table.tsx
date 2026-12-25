@@ -1,10 +1,9 @@
+import { BarRow, type BarRowProps } from '@/components/stats/bar-row';
 import { Loading } from '@/components/stats/loading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TableCell, TableHead } from '@/components/ui/table';
-import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 
 export const HeadCell = ({ className, ...props }: ComponentProps<typeof TableHead>) => (
   <TableHead
@@ -24,47 +23,11 @@ export const NumberCell = ({ className, ...props }: ComponentProps<typeof TableC
   />
 );
 
-interface BarCellProps {
-  label: string;
-  icon?: ReactNode;
-  // Width of the bar behind the label, from 0 to 1.
-  bar: number;
-  href?: string;
-  onPick?: () => void;
-}
-
-export function BarCell({ label, icon, bar, href, onPick }: BarCellProps) {
-  const row =
-    'group/bar relative flex h-11 w-full items-center text-left focus-visible:-outline-offset-2';
-  const content = (
-    <>
-      <span
-        aria-hidden="true"
-        style={{ width: `${bar * 100}%` }}
-        className="absolute inset-y-1.5 left-0 rounded-[3px] bg-bar group-hover/bar:bg-bar-hover"
-      />
-      <Text className="relative truncate px-2.5 font-medium" title={label}>
-        {icon}
-        {label}
-      </Text>
-    </>
-  );
-  return (
-    <th scope="row" className="p-0 desk:pr-3">
-      {href ? (
-        <Link href={href} className={row}>
-          {content}
-        </Link>
-      ) : onPick ? (
-        <button type="button" title={`Filter by ${label}`} onClick={onPick} className={row}>
-          {content}
-        </button>
-      ) : (
-        <div className={row}>{content}</div>
-      )}
-    </th>
-  );
-}
+export const BarCell = (props: BarRowProps) => (
+  <th scope="row" className="p-0 desk:pr-3">
+    <BarRow {...props} />
+  </th>
+);
 
 const WIDTHS = ['w-3/4', 'w-[56%]', 'w-[63%]', 'w-[42%]', 'w-[48%]'];
 

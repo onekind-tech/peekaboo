@@ -1,6 +1,7 @@
 'use client';
 
 import { Logo } from '@/components/brand/logo';
+import { pageBody } from '@/components/layout/page-body';
 import { ThemeButton } from '@/components/layout/theme';
 import { Button } from '@/components/ui/button';
 import { useSignOut } from '@onekind/peekaboo-api-client/react';
@@ -27,9 +28,7 @@ export function PlainFrame({ children }: { children: ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="shell flex flex-1 flex-col gap-5 pt-4 pb-6 desk:gap-6 desk:pt-6 desk:pb-7">
-        {children}
-      </main>
+      <main className={pageBody}>{children}</main>
     </div>
   );
 }

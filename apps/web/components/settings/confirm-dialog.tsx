@@ -1,3 +1,4 @@
+import { ErrorText } from '@/components/common/error-text';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -8,7 +9,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Text } from '@/components/ui/text';
 import { useState, type ReactNode } from 'react';
 
 interface ConfirmDialogProps {
@@ -63,15 +63,12 @@ export function ConfirmDialog({ host, action, title, children, run }: ConfirmDia
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="max-desk:text-[16px]"
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
             />
           </label>
           {state === 'failed' && (
-            <Text as="p" tone="bad" role="alert">
-              That did not work. Nothing may have been deleted. Try again.
-            </Text>
+            <ErrorText>That did not work. Nothing may have been deleted. Try again.</ErrorText>
           )}
           <div className="flex justify-end gap-2">
             <AlertDialogCancel>Cancel</AlertDialogCancel>

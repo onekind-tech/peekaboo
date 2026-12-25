@@ -4,15 +4,16 @@ import { Eyes } from '@/components/brand/eyes';
 import { BackLink } from '@/components/common/back-link';
 import { CodeBlock } from '@/components/common/code-block';
 import { CopyButton } from '@/components/common/copy-button';
+import { ErrorText } from '@/components/common/error-text';
 import { PlainFrame } from '@/components/layout/plain-frame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
-import { scriptTag } from '@/lib/links';
+import { overviewUrl, scriptTag } from '@/lib/links';
 import { cn } from '@/lib/utils';
 import { useAddSite, useLastVisit } from '@onekind/peekaboo-api-client/react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 export function AddSite() {
   const [host, setHost] = useState('');
@@ -59,7 +60,7 @@ function DomainForm({ onAdded }: { onAdded: (host: string) => void }) {
           required
           aria-invalid={Boolean(error)}
           aria-describedby="host-note"
-          className="w-auto flex-[1_1_220px] text-[16px] desk:h-11"
+          className="w-auto flex-[1_1_220px] text-md desk:h-11"
         />
         <Button type="submit" className="desk:h-11" disabled={addSite.isPending}>
           Continue
@@ -67,11 +68,11 @@ function DomainForm({ onAdded }: { onAdded: (host: string) => void }) {
       </div>
       <div id="host-note" className="flex flex-col gap-2">
         {error && (
-          <Text as="p" tone="bad" role="alert" className="font-medium">
+          <ErrorText>
             {error.status === 400
               ? 'Enter a domain such as acme.dev.'
               : 'The site was not added. Try again.'}
-          </Text>
+          </ErrorText>
         )}
         <Text as="p" tone="muted">
           Subdomains count as separate sites.
@@ -110,11 +111,11 @@ function Install({ host, onChange }: { host: string; onChange: () => void }) {
           <Panel
             eyes={<Eyes state="open" tone="brand" className="w-32" />}
             title="It’s working"
-            className="bg-[#ffcf33] text-brand-foreground"
+            className="bg-brand text-brand-foreground"
           >
             <Text as="p">Visits to {host} are coming in.</Text>
             <Link
-              href={`/overview?${new URLSearchParams({ site: host })}`}
+              href={overviewUrl(host)}
               className={cn(
                 buttonVariants(),
                 'mt-2 self-start bg-brand-foreground text-white hover:bg-brand-foreground/85',
@@ -142,10 +143,10 @@ function Install({ host, onChange }: { host: string; onChange: () => void }) {
 }
 
 interface PanelProps {
-  eyes: React.ReactNode;
+  eyes: ReactNode;
   title: string;
   className: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 const Panel = ({ eyes, title, className, children }: PanelProps) => (

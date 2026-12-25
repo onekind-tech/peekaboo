@@ -46,7 +46,7 @@ export function Report({ stats, events, rangeLabel, view }: ReportProps) {
           title="Events"
           kind="event"
           rows={events}
-          detail={{ label: 'Rate', of: (row) => Format.percent(row.visitors / current.visitors) }}
+          detail={{ label: 'Rate', of: (row) => Format.share(row.visitors / current.visitors) }}
           {...list('events')}
         />
       </div>

@@ -1,16 +1,18 @@
 'use client';
 
 import { LogoMark } from '@/components/brand/logo';
+import { Footnote } from '@/components/common/footnote';
+import { pageBody } from '@/components/layout/page-body';
 import { RangePicker } from '@/components/layout/range-picker';
 import { ThemeButton } from '@/components/layout/theme';
 import { OverviewSkeleton } from '@/components/overview/overview-skeleton';
 import { Report } from '@/components/overview/report';
+import { Refreshing } from '@/components/stats/refreshing';
 import { DidNotLoad, StateMessage } from '@/components/stats/state-message';
 import { Text } from '@/components/ui/text';
 import { useView } from '@/hooks/use-view';
 import { GITHUB_URL } from '@/lib/links';
 import { RANGE_LABELS } from '@/lib/ranges';
-import { cn } from '@/lib/utils';
 import { usePublicStats } from '@onekind/peekaboo-api-client/react';
 import { Format } from '@onekind/peekaboo-shared';
 
@@ -47,7 +49,7 @@ export function PublicDashboard() {
           <RangePicker presetsOnly timezone={timezone} />
         </div>
       )}
-      <main className="shell flex flex-1 flex-col gap-5 pt-4 pb-6 desk:gap-6 desk:pt-6 desk:pb-7">
+      <main className={pageBody}>
         {closed ? (
           <StateMessage eyes={{ state: 'shut' }} title="This dashboard is not public">
             The link may be wrong, or its owner turned it off.
@@ -57,23 +59,15 @@ export function PublicDashboard() {
         ) : isPending ? (
           <OverviewSkeleton />
         ) : data.stats.current.visitors ? (
-          <div
-            className={cn(
-              'flex flex-col gap-5 transition-opacity desk:gap-6',
-              isPlaceholderData && 'opacity-50 delay-200',
-            )}
-          >
+          <Refreshing on={isPlaceholderData}>
             <Report stats={data.stats} events={data.events} rangeLabel={RANGE_LABELS[range]} />
-          </div>
+          </Refreshing>
         ) : (
           <StateMessage eyes={{ state: 'shut' }} title="No visits yet">
             Nothing was recorded for {data.host} in this period.
           </StateMessage>
         )}
-        <Text as="p" variant="note" tone="muted" className="mt-auto pt-2">
-          Days are in {Format.timezone(timezone)}. No cookies are used, so someone who returns on
-          another day counts as a new visitor.
-        </Text>
+        <Footnote>Days are in {Format.timezone(timezone)}.</Footnote>
         <a
           href={GITHUB_URL}
           className="inline-flex items-center gap-2 self-start font-medium text-muted-foreground hover:underline"

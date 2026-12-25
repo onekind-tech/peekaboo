@@ -45,7 +45,7 @@ export function BottomBar({ current, hrefTo }: { current: string; hrefTo: View['
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="gap-0 rounded-t-xl px-4 pt-3 pb-5 text-[16px]"
+          className="gap-0 rounded-t-xl px-4 pt-3 pb-5 text-md"
         >
           <SheetTitle className="sr-only">More</SheetTitle>
           {more.map(({ slug, label }) => (

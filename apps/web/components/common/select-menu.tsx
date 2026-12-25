@@ -27,7 +27,7 @@ export const SelectMenu = <T extends string>(props: SelectMenuProps<T>) => (
     </SelectTrigger>
     <SelectContent alignItemWithTrigger={false}>
       {props.options.map(({ value, label }) => (
-        <SelectItem key={value} value={value} className="min-h-11 text-base desk:min-h-9">
+        <SelectItem key={value} value={value}>
           {label}
         </SelectItem>
       ))}

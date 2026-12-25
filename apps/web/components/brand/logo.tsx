@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export const LogoMark = ({ size = 28, busy = false }: { size?: number; busy?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-    <rect width="28" height="28" rx="6" fill="#ffcf33" />
+    <rect width="28" height="28" rx="6" className="fill-brand" />
     <g
       transform="rotate(-7 14 28)"
       className="fill-brand-foreground stroke-brand-foreground"

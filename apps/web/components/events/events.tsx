@@ -5,6 +5,7 @@ import { CopyButton } from '@/components/common/copy-button';
 import { EventDetail } from '@/components/events/event-detail';
 import { GoalSwitch } from '@/components/events/goal-switch';
 import { BarCell, HeadCell, NumberCell, TableSkeleton } from '@/components/stats/data-table';
+import { Refreshing } from '@/components/stats/refreshing';
 import { DidNotLoad, NothingMatches, StateMessage } from '@/components/stats/state-message';
 import { Table, TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { Text } from '@/components/ui/text';
@@ -55,7 +56,7 @@ function EventList() {
   const everyone = stats.data.current.visitors || 1;
   const most = events.data[0]?.visitors || 1;
   return (
-    <>
+    <Refreshing on={stats.isPlaceholderData}>
       <Table className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -90,7 +91,7 @@ function EventList() {
         </TableBody>
       </Table>
       <SendEvent />
-    </>
+    </Refreshing>
   );
 }
 

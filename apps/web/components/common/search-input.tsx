@@ -14,7 +14,7 @@ export const SearchInput = ({ label, value, onChange }: SearchInputProps) => (
       type="search"
       aria-label={label}
       placeholder={label}
-      className="pl-[34px] max-desk:text-[16px] desk:w-[260px]"
+      className="pl-[34px] desk:w-[260px]"
       value={value}
       onChange={(event) => onChange(event.target.value)}
     />

@@ -60,7 +60,7 @@ export function Login() {
             disabled={locked}
             aria-invalid={status === 401}
             aria-describedby="password-note"
-            className="h-12 pr-13 border-foreground text-[16px] desk:h-12"
+            className="h-12 pr-13 border-foreground text-md desk:h-12"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
@@ -79,7 +79,7 @@ export function Login() {
         <Button
           type="submit"
           disabled={locked || signIn.isPending}
-          className="h-12 bg-login-eyes text-[16px] text-white hover:bg-login-eyes/85 desk:h-12 dark:text-brand-foreground"
+          className="h-12 bg-login-eyes text-md text-white hover:bg-login-eyes/85 desk:h-12 dark:text-brand-foreground"
         >
           Sign in
         </Button>
