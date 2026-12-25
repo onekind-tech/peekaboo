@@ -6,12 +6,16 @@ import { buttonVariants } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { EVENT_CALL, GITHUB_URL } from '@/lib/links';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Credits, Header, ON_GROUND, WRAP } from './chrome';
+import { Accent, Credits, DOCS_URL, Header, Label, NAV_LINK, WRAP } from './chrome';
 import { Code } from './code';
 import { Demo } from './demo';
 import { InstallCommand } from './install-command';
 import { WatchingEyes } from './watching-eyes';
+
+const PANEL = 'rounded-lg border bg-linear-to-b from-white/[0.045] to-white/[0.012]';
+const BIG_BUTTON = 'h-13 px-6 text-md desk:h-13';
 
 const SITES = [
   { host: 'acme.dev', visitors: '1,437', hours: [5, 6, 5, 8, 12, 9, 8, 13, 10, 15, 12, 18] },
@@ -19,10 +23,57 @@ const SITES = [
   { host: 'side-project.io', visitors: '88', hours: [0, 1, 0, 2, 1, 0, 3, 9, 6, 4, 2, 3] },
 ];
 
+const PROMISES = ['MIT license', 'Cloudflare free plan', 'No cookies', 'Unlimited sites'];
+
+const CHOICES = [
+  {
+    name: 'Hosted analytics',
+    rows: ['On someone else’s servers', 'None', 'Create an account', 'Usually a monthly fee'],
+  },
+  {
+    name: 'Self-hosted on a server',
+    rows: [
+      'On your server',
+      'Updates, backups and restarts',
+      'Server, database and HTTPS',
+      'The price of the server',
+    ],
+  },
+  {
+    name: 'Peekaboo',
+    rows: [
+      'In your own Cloudflare account',
+      'No server to look after',
+      'One command',
+      '$0 on Cloudflare’s free plan',
+    ],
+  },
+];
+const CHOICE_LABELS = ['Your data', 'Upkeep', 'Setup', 'Cost'];
+
+const PARTS = [
+  {
+    label: 'Cloudflare Workers',
+    title: 'Runs only when needed',
+    text: 'Peekaboo is serverless. It wakes up when a visit arrives, so there is no machine to keep running, patch or restart.',
+  },
+  {
+    label: 'Cloudflare D1',
+    title: 'Your own database',
+    text: 'Every visit is stored in your account. Cloudflare runs the database and lets you go back to any moment of the last 7 days.',
+  },
+  {
+    label: 'Wrangler',
+    title: 'One command, also for updates',
+    text: 'It creates everything the first time. Run it again to update; your data, password and domain stay.',
+  },
+];
+
 const FREE = [
-  { number: '100,000', text: 'pageviews a day on Cloudflare’s free plan' },
+  { number: '100,000', text: 'pageviews a day' },
   { number: '~2 million', text: 'pageviews kept before you need to clear some' },
   { number: 'Unlimited', text: 'sites, all in one dashboard' },
+  { number: 'MIT license', text: 'use it, change it and share it, also at work' },
 ];
 
 const STEPS = [
@@ -48,9 +99,14 @@ const STEPS = [
 
 const QUESTIONS = [
   {
+    question: 'Do I have to look after a server?',
+    answer:
+      'No. Peekaboo runs on Cloudflare Workers and stores its data in Cloudflare D1, and Cloudflare runs both. The one thing left to you is updating Peekaboo when you want a newer version, with the same command that installed it.',
+  },
+  {
     question: 'Is it really free?',
     answer:
-      'Yes. Peekaboo is open source under the MIT licence, and a free Cloudflare account is enough to run it. If you pass the free limits, recording and the dashboard pause until midnight UTC. Cloudflare does not send a bill on the free plan.',
+      'Yes. Peekaboo is open source under the MIT license, and a free Cloudflare account is enough to run it. If you pass the free limits, recording and the dashboard pause until midnight UTC. Cloudflare does not send a bill on the free plan.',
   },
   {
     question: 'How does it count visitors without cookies?',
@@ -89,12 +145,13 @@ interface CardProps {
 const Card = ({ title, text, className, children }: CardProps) => (
   <li
     className={cn(
-      'flex min-w-0 flex-col justify-between gap-6 overflow-hidden rounded-lg border bg-sidebar p-6',
+      PANEL,
+      'flex min-w-0 flex-col justify-between gap-7 overflow-hidden p-6 desk:p-8',
       className,
     )}
   >
-    <div className="flex flex-col gap-1.5">
-      <Text as="h3" variant="heading">
+    <div className="flex flex-col gap-2">
+      <Text as="h3" variant="state">
         {title}
       </Text>
       <Text as="p" variant="lead" tone="muted">
@@ -108,76 +165,117 @@ const Card = ({ title, text, className, children }: CardProps) => (
 export default function Page() {
   return (
     <>
-      <div className="bg-login-ground">
-        <Header>
-          <nav aria-label="Page" className="flex gap-1 max-desk:hidden">
-            {['Features', 'Install', 'Questions'].map((name) => (
-              <a
-                key={name}
-                href={`#${name.toLowerCase()}`}
-                className={cn(buttonVariants({ variant: 'ghost' }), 'hover:bg-foreground/10')}
-              >
-                {name}
-              </a>
-            ))}
-          </nav>
-        </Header>
-        <div
-          className={cn(
-            WRAP,
-            'grid gap-x-6 gap-y-10 pt-8 desk:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] desk:pt-14',
-          )}
-        >
-          <div className="flex flex-col items-start gap-5 desk:pb-16">
-            <Text as="h1" variant="hero" className="max-w-[12ch] text-balance">
-              Your traffic in one quick look
-            </Text>
-            <Text as="p" variant="heading" className="max-w-[46ch] leading-7 font-normal">
-              Free, open-source web analytics that runs entirely on your own Cloudflare account. No
-              cookies, no monthly bill, as many sites as you like.
-            </Text>
-            <div className="flex max-w-full flex-wrap gap-2.5">
-              <InstallCommand />
-              <a
-                href="#install"
-                className={cn(buttonVariants({ variant: 'outline' }), ON_GROUND, 'h-12 desk:h-12')}
-              >
-                See the three steps
-              </a>
-            </div>
-          </div>
-          <WatchingEyes className="w-[min(420px,80vw)] self-end justify-self-center desk:w-full" />
-        </div>
-      </div>
+      <Header>
+        <nav aria-label="Page" className="flex max-desk:hidden">
+          {['Why', 'Features', 'Install', 'Questions'].map((name) => (
+            <a key={name} href={`#${name.toLowerCase()}`} className={NAV_LINK}>
+              {name}
+            </a>
+          ))}
+        </nav>
+      </Header>
       <main>
-        <div className="bg-[linear-gradient(var(--login-ground)_200px,var(--background)_200px)]">
-          <section aria-label="Try the dashboard" className={WRAP}>
-            <Demo />
-            <Text as="p" tone="muted" className="pt-3 text-center">
-              This is the real dashboard. Choose a number to chart it, or move along the line.
-            </Text>
-          </section>
+        <div className={cn(WRAP, 'flex flex-col items-center gap-7 pt-14 text-center desk:pt-20')}>
+          <Text as="h1" variant="hero" className="max-w-[16ch] text-balance">
+            Self-hosted analytics, <Accent>no server to run</Accent>
+          </Text>
+          <Text
+            as="p"
+            variant="heading"
+            tone="muted"
+            className="max-w-[52ch] leading-7.5 font-normal text-balance"
+          >
+            Peekaboo runs serverless on your own Cloudflare account, and the free plan is enough.
+            One command sets it up, and your data stays with you.
+          </Text>
+          <div className="flex max-w-full flex-wrap justify-center gap-3">
+            <Link href={DOCS_URL} className={cn(buttonVariants(), BIG_BUTTON)}>
+              Install Peekaboo
+            </Link>
+            <InstallCommand />
+          </div>
+          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+            {PROMISES.map((promise) => (
+              <li key={promise}>
+                <Label>{promise}</Label>
+              </li>
+            ))}
+          </ul>
+          <WatchingEyes className="mt-6 w-[min(260px,64vw)]" />
         </div>
 
-        <section id="features" className={cn(WRAP, 'flex flex-col gap-8 py-22')}>
-          <Text as="h2" variant="band" className="max-w-[22ch] text-balance">
-            Open it, read the number, go back to work
+        <section aria-label="Try the dashboard" className={WRAP}>
+          <Demo />
+          <Text as="p" tone="muted" className="pt-4 text-center">
+            This is the real dashboard. Choose a number to chart it, or move along the line.
           </Text>
-          <ul className="grid gap-4 desk:grid-cols-6">
+        </section>
+
+        <section id="why" className={cn(WRAP, 'flex scroll-mt-8 flex-col gap-12 pt-32')}>
+          <Text as="h2" variant="band" className="max-w-[20ch] text-balance">
+            Own your data <Accent>without the upkeep</Accent>
+          </Text>
+          <ul className="grid gap-4.5 desk:grid-cols-3">
+            {CHOICES.map(({ name, rows }, i) => {
+              const ours = i === CHOICES.length - 1;
+              return (
+                <li
+                  key={name}
+                  className={cn(PANEL, 'p-6 desk:p-8', ours && 'border-brand/50 bg-brand/5')}
+                >
+                  <Text as="h3" variant="state" className={cn(ours && 'text-brand')}>
+                    {name}
+                  </Text>
+                  <dl className="mt-5">
+                    {rows.map((row, r) => (
+                      <div key={row} className="flex flex-col gap-1 border-t py-3.5 last:pb-0">
+                        <dt>
+                          <Label>{CHOICE_LABELS[r]}</Label>
+                        </dt>
+                        <Text as="dd" variant="lead" tone={ours ? 'default' : 'muted'}>
+                          {row}
+                        </Text>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="grid gap-x-12 gap-y-8 pt-4 desk:grid-cols-3">
+            {PARTS.map(({ label, title, text }) => (
+              <li key={label} className="flex flex-col gap-2">
+                <Label>{label}</Label>
+                <Text as="h3" variant="state" className="mt-1">
+                  {title}
+                </Text>
+                <Text as="p" variant="lead" tone="muted">
+                  {text}
+                </Text>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="features" className={cn(WRAP, 'flex scroll-mt-8 flex-col gap-12 pt-32')}>
+          <Text as="h2" variant="band" className="max-w-[20ch] text-balance">
+            Open it, read the number, <Accent>go back to work</Accent>
+          </Text>
+          <ul className="grid gap-4.5 desk:grid-cols-6">
             <Card
               title="All your sites in one place"
               text="Add as many as you like. See at a glance which one is having a good day."
               className="desk:col-span-3"
             >
-              <ul className="-mb-6 overflow-hidden rounded-t-md border border-b-0 bg-background">
+              <ul className="overflow-hidden rounded-md border bg-background">
                 {SITES.map(({ host, visitors, hours }) => (
                   <li
                     key={host}
                     className="grid grid-cols-[minmax(0,1fr)_96px_52px] items-center gap-4 border-b px-4 py-3 last:border-b-0"
                   >
-                    <Text className="truncate font-semibold">{host}</Text>
+                    <Text className="truncate font-medium">{host}</Text>
                     <Sparkline values={hours} className="h-7" />
-                    <Text className="text-right font-semibold">{visitors}</Text>
+                    <Text className="text-right font-medium">{visitors}</Text>
                   </li>
                 ))}
               </ul>
@@ -209,7 +307,9 @@ export default function Page() {
               text="It downloads in the background and never holds up your page. Size as sent, compressed."
               className="desk:col-span-2"
             >
-              <Text variant="hero">&lt;1 KB</Text>
+              <Text variant="hero">
+                &lt;1 <Accent>KB</Accent>
+              </Text>
             </Card>
             <Card
               title="Share or export"
@@ -221,32 +321,27 @@ export default function Page() {
           </ul>
         </section>
 
-        <section className="bg-login-ground">
-          <div
-            className={cn(
-              WRAP,
-              'grid items-center gap-x-12 gap-y-10 py-22 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]',
-            )}
-          >
-            <div className="flex flex-col gap-4">
+        <section className={cn(WRAP, 'pt-32')}>
+          <div className="grid overflow-hidden rounded-lg border border-brand/20 bg-brand/5 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="flex flex-col justify-center gap-5 p-6 desk:p-12">
               <Text as="h2" variant="hero">
-                $0 a month
+                $0 <Accent>a month</Accent>
               </Text>
-              <Text as="p" variant="heading" className="max-w-[36ch] leading-7 font-normal">
-                There is no paid version. Peekaboo uses only Cloudflare services that are free up to
-                a limit, and on the free plan the limit is a pause, not a bill.
+              <Text as="p" variant="lead" tone="muted" className="max-w-[44ch]">
+                Peekaboo is built to fit Cloudflare’s free plan, and there is no paid version. If
+                you ever pass a daily limit, it pauses until midnight UTC. You do not get a bill.
               </Text>
             </div>
-            <dl className="flex flex-col">
+            <dl className="flex flex-col border-brand/20 max-desk:border-t desk:border-l">
               {FREE.map(({ number, text }) => (
                 <div
                   key={number}
-                  className="flex flex-col gap-x-6 border-t border-foreground/25 py-4 last:border-b desk:flex-row desk:items-baseline"
+                  className="flex flex-1 flex-col justify-center gap-1 border-b border-brand/20 px-6 py-6 last:border-b-0 desk:px-10"
                 >
-                  <Text as="dt" variant="band" className="desk:w-50">
+                  <Text as="dt" variant="band">
                     {number}
                   </Text>
-                  <Text as="dd" variant="lead">
+                  <Text as="dd" variant="lead" tone="muted">
                     {text}
                   </Text>
                 </div>
@@ -255,26 +350,21 @@ export default function Page() {
           </div>
         </section>
 
-        <section id="install" className={cn(WRAP, 'flex flex-col gap-10 py-22')}>
+        <section id="install" className={cn(WRAP, 'flex scroll-mt-8 flex-col gap-12 pt-32')}>
           <Text as="h2" variant="band">
-            Up and running in three steps
+            Up and running in <Accent>three steps</Accent>
           </Text>
-          <ol className="grid gap-x-10 gap-y-10 desk:grid-cols-3">
+          <ol className="grid gap-4.5 desk:grid-cols-3">
             {STEPS.map(({ title, text, code, lang }, i) => (
-              <li key={title} className="flex min-w-0 flex-col gap-2">
-                <Text
-                  variant="state"
-                  className="mb-2 flex size-11 items-center justify-center rounded-full bg-brand text-brand-foreground"
-                >
-                  {i + 1}
-                </Text>
-                <Text as="h3" variant="heading">
+              <li key={title} className={cn(PANEL, 'flex min-w-0 flex-col gap-2 p-6 desk:p-8')}>
+                <Label>Step {i + 1}</Label>
+                <Text as="h3" variant="state" className="mt-3">
                   {title}
                 </Text>
-                <Text as="p" variant="lead" tone="muted" className="mb-2">
+                <Text as="p" variant="lead" tone="muted" className="mb-5">
                   {text}
                 </Text>
-                <Code lang={lang} className="mt-auto">
+                <Code lang={lang} className="mt-auto bg-background">
                   {code}
                 </Code>
               </li>
@@ -282,59 +372,55 @@ export default function Page() {
           </ol>
         </section>
 
-        <section id="questions" className="border-t bg-sidebar">
-          <div
-            className={cn(
-              WRAP,
-              'grid gap-x-12 gap-y-8 py-22 desk:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]',
-            )}
-          >
-            <Text as="h2" variant="band">
-              Good questions
-            </Text>
-            <div className="border-t">
-              {QUESTIONS.map(({ question, answer }) => (
-                <details key={question} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
-                    <Text as="h3" variant="heading">
-                      {question}
-                    </Text>
-                    <Text
-                      variant="state"
-                      tone="muted"
-                      aria-hidden
-                      className="transition-transform group-open:rotate-45"
-                    >
-                      +
-                    </Text>
-                  </summary>
-                  <Text as="p" variant="lead" tone="muted" className="max-w-[64ch] pb-5">
-                    {answer}
+        <section
+          id="questions"
+          className={cn(
+            WRAP,
+            'grid scroll-mt-8 gap-x-12 gap-y-8 pt-32 desk:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]',
+          )}
+        >
+          <Text as="h2" variant="band">
+            Good <Accent>questions</Accent>
+          </Text>
+          <div className="border-t">
+            {QUESTIONS.map(({ question, answer }) => (
+              <details key={question} className="group border-b">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                  <Text as="h3" variant="heading" className="font-medium">
+                    {question}
                   </Text>
-                </details>
-              ))}
-            </div>
+                  <Text
+                    variant="state"
+                    aria-hidden
+                    className="text-brand transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </Text>
+                </summary>
+                <Text as="p" variant="lead" tone="muted" className="max-w-[64ch] pb-6">
+                  {answer}
+                </Text>
+              </details>
+            ))}
           </div>
         </section>
       </main>
 
-      <footer>
-        <div className="overflow-hidden bg-login-ground">
-          <div className={cn(WRAP, 'flex flex-col items-center gap-6 pt-22 text-center')}>
-            <Text as="h2" variant="hero">
-              Go on, have a look
-            </Text>
-            <div className="flex max-w-full flex-wrap justify-center gap-2.5">
-              <InstallCommand />
-              <a
-                href={GITHUB_URL}
-                className={cn(buttonVariants({ variant: 'outline' }), ON_GROUND, 'h-12 desk:h-12')}
-              >
-                Read the code on GitHub
-              </a>
-            </div>
-            <WatchingEyes className="mt-6 w-[min(300px,70vw)]" />
+      <footer className="pt-36">
+        <div className={cn(WRAP, 'flex flex-col items-center gap-8 text-center')}>
+          <Text as="h2" variant="band">
+            Go on, <Accent>have a look</Accent>
+          </Text>
+          <div className="flex max-w-full flex-wrap justify-center gap-3">
+            <InstallCommand />
+            <a
+              href={GITHUB_URL}
+              className={cn(buttonVariants({ variant: 'outline' }), BIG_BUTTON, 'bg-transparent')}
+            >
+              Read the code on GitHub
+            </a>
           </div>
+          <WatchingEyes className="mt-4 w-[min(200px,50vw)]" />
         </div>
         <Credits />
       </footer>

@@ -4,6 +4,7 @@ import { LogoMark } from '@/components/brand/logo';
 import { Report } from '@/components/overview/report';
 import { Text } from '@/components/ui/text';
 import type { ComponentProps } from 'react';
+import { Label } from './chrome';
 
 type Stats = ComponentProps<typeof Report>['stats'];
 
@@ -76,12 +77,12 @@ const EVENTS = [
 // The dashboard's own overview, with made-up numbers.
 export const Demo = () => (
   <div className="overflow-hidden rounded-lg border bg-background shadow-pop">
-    <div className="flex h-13 items-center gap-4 border-b bg-sidebar px-4 desk:px-8">
+    <div className="flex h-13 items-center gap-3 border-b bg-sidebar px-4 desk:px-8">
       <LogoMark />
       <Text variant="section">acme.dev</Text>
-      <Text tone="muted" className="ml-auto">
-        Sample data, last 30 days
-      </Text>
+      <span className="ml-auto">
+        <Label>Sample data</Label>
+      </span>
     </div>
     <div className="flex flex-col gap-6 p-4 desk:p-8">
       <Report stats={STATS} events={EVENTS} rangeLabel="Last 30 days" />

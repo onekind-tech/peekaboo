@@ -1,2 +1,29 @@
 @import '../../web/app/globals.css';
 @source '../../web/components';
+
+@theme inline {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-brand: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-accent: var(--font-instrument), Georgia, serif;
+  --radius-md: 9px;
+  --radius-lg: 20px;
+}
+
+.dark {
+  --shadow: 0 30px 60px -40px #000;
+}
+
+.type-hero,
+.type-band,
+.type-state {
+  letter-spacing: -0.042em;
+}
+.type-hero {
+  font-size: clamp(46px, 7vw, 92px);
+  line-height: 1;
+}
+.type-band {
+  font-size: clamp(32px, 4.3vw, 56px);
+  line-height: 1.04;
+}

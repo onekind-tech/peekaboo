@@ -65,7 +65,7 @@ export default async function Page(props: Props) {
   const text = await readFile(join(ROOT, file), 'utf8');
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="bg-login-ground">
+      <div className="border-b">
         <Header />
       </div>
       <div
@@ -103,7 +103,7 @@ export default async function Page(props: Props) {
           </a>
         </main>
       </div>
-      <footer className="border-t">
+      <footer>
         <Credits />
       </footer>
     </div>
