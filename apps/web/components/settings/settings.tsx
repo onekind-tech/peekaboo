@@ -50,6 +50,7 @@ export function Settings() {
   return (
     <div key={host}>
       <ScriptTag host={host} />
+      <OwnVisits host={host} />
       <Goals host={host} />
       <PublicLink site={site} />
       <Export host={host} />
@@ -104,6 +105,31 @@ function ScriptTag({ host }: { host: string }) {
         ))}
       <CodeBlock className="w-full">{scriptTag(host)}</CodeBlock>
       <CopyButton text={scriptTag(host)} />
+    </Section>
+  );
+}
+
+function OwnVisits({ host }: { host: string }) {
+  const option = (choice: 'ignore' | 'count', label: string) => (
+    <a
+      href={`https://${host}/?peekaboo=${choice}`}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(buttonVariants({ variant: 'outline' }))}
+    >
+      {label}
+    </a>
+  );
+  return (
+    <Section title="Your own visits" about="Keep yourself out of the numbers.">
+      <div className="flex flex-wrap gap-2">
+        {option('ignore', 'Ignore this browser')}
+        {option('count', 'Count it again')}
+      </div>
+      <Text as="p" tone="muted">
+        Opens {host}, which remembers the choice in this browser. Repeat it in every browser you
+        use. For another address, such as localhost, add ?peekaboo=ignore to it yourself.
+      </Text>
     </Section>
   );
 }
