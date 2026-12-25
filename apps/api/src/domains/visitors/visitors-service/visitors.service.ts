@@ -1,4 +1,4 @@
-import { Time } from '@onekind/peekaboo-shared';
+import { Time, type Clock } from '@onekind/peekaboo-shared';
 import type { BeaconClient } from '../../../internal/http/index.ts';
 import type { SettingsService } from '../../settings/settings-service/settings.service.ts';
 import { hostFrom, hostOf } from '../../sites/host.ts';
@@ -30,9 +30,15 @@ export class VisitorsService {
 
     const ts = Date.now();
     const clock = await this.settingsService.recentClock();
-    const salt = await this.saltOf(Math.floor(clock.toWall(ts) / Time.DAY));
+    const salt = await this.saltOf(dayAt(clock, ts));
     const visitor = await digest([salt, site, client.ip, client.userAgent].join('|'));
     return { site, ts, visitor };
+  }
+
+  // Runs every hour, so a salt is also deleted on time when no visit arrives the next day.
+  async forgetOldSalts(): Promise<void> {
+    const clock = await this.settingsService.clock();
+    await this.saltRepository.removeBefore(dayAt(clock, Date.now()));
   }
 
   private async saltOf(day: number): Promise<string> {
@@ -42,6 +48,8 @@ export class VisitorsService {
     return this.salt.value;
   }
 }
+
+const dayAt = (clock: Clock, ts: number) => Math.floor(clock.toWall(ts) / Time.DAY);
 
 async function digest(text: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

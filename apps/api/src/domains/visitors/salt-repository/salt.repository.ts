@@ -14,4 +14,8 @@ export class SaltRepository {
     ]);
     return rows[0]?.salt ?? candidate;
   }
+
+  async removeBefore(day: number): Promise<void> {
+    await this.db.delete(salts).where(lt(salts.day, day));
+  }
 }

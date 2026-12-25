@@ -11,8 +11,9 @@ export default {
     server ??= buildServer(app);
     return server.fetch(request, env);
   },
-  scheduled(_event: unknown, env: Bindings) {
+  async scheduled(_event: unknown, env: Bindings) {
     app ??= bootstrap(env);
-    return app.statsService.rollUp();
+    await app.visitorsService.forgetOldSalts();
+    await app.statsService.rollUp();
   },
 };

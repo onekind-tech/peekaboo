@@ -614,6 +614,17 @@ test('the scheduled run stores finished days, but not today', async () => {
   ]);
 });
 
+test('the scheduled run deletes the salts of past days, but not the one of today', async () => {
+  const today = Math.floor(Date.now() / Time.DAY);
+  await db.delete(schema.salts);
+  await db.insert(schema.salts).values([
+    { day: today - 1, salt: 'old' },
+    { day: today, salt: 'new' },
+  ]);
+  await app.visitorsService.forgetOldSalts();
+  expect(await db.select().from(schema.salts)).toEqual([{ day: today, salt: 'new' }]);
+});
+
 test('online counts the visitors of the last 5 minutes', async () => {
   await insert(Date.now() - 6 * Time.MINUTE, 'gone');
   await insert(Date.now() - 4 * Time.MINUTE, 'here');

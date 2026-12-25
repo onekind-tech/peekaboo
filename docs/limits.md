@@ -12,6 +12,6 @@
 
 Visitors get no cookies and nothing is kept in their browser; only signing in to the dashboard sets a cookie. Visitors are counted by a hash of IP, user agent, site and a random salt, so someone who returns on another day counts as a new visitor. IPs and user agents are never stored.
 
-The salt is deleted when the first hit of the next day arrives, in the timezone you chose. Cloudflare keeps restorable D1 history for 7 days (30 on the paid plan) and this cannot be turned off, so until then the owner of the account could recover a deleted salt.
+The salt is deleted within an hour of the day ending, in the timezone you chose. Cloudflare keeps restorable D1 history for 7 days (30 on the paid plan) and this cannot be turned off, so until then the owner of the account could recover a deleted salt.
 
 Country, region and city come from Cloudflare; browser, system and device type from the user agent. Of a page's query string, only the `utm_` tags are kept.

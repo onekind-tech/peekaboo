@@ -54,6 +54,7 @@ export function bootstrap(env: Pick<Bindings, 'DB'>) {
 
   return {
     statsService,
+    visitorsService,
     handlers: {
       settingsHandlers: new SettingsHandlers(settingsService),
       publicHandlers: new PublicHandlers(publicService),
