@@ -79,7 +79,7 @@ const PARTS = [
 ];
 
 const FREE = [
-  { number: '100,000', text: 'pageviews a day' },
+  { number: 'Up to 100,000', text: 'pageviews a day' },
   { number: '~2 million', text: 'pageviews kept before you need to clear some' },
   { number: 'Unlimited', text: 'sites, all in one dashboard' },
   { number: 'MIT license', text: 'use it, change it and share it, also at work' },

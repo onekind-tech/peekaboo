@@ -60,6 +60,7 @@ const COMPONENTS: Components = {
       {children}
     </a>
   ),
+  img: ({ src, alt }) => <img src={src} alt={alt} className="rounded-md border" />,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   pre: ({ children }) => {
     const { props } = children as ReactElement<{ children: string; className: string }>;

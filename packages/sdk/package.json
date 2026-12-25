@@ -13,6 +13,7 @@
     "cookieless",
     "cloudflare"
   ],
+  "author": "onekind <help@onekind.tech> (https://onekind.tech)",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

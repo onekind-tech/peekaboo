@@ -16,6 +16,7 @@
     "google-analytics-alternative",
     "plausible-alternative"
   ],
+  "author": "onekind <help@onekind.tech> (https://onekind.tech)",
   "license": "MIT",
   "type": "module",
   "repository": {

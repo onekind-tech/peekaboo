@@ -2,9 +2,11 @@
 
 Self-hosted web analytics with no server to run. Peekaboo runs serverless on your own Cloudflare account, and the free plan is enough.
 
+![The Peekaboo overview: visitors, pageviews, visits, bounce rate and visit duration, a chart of the last 30 days, and the top pages, sources, countries, devices and events](docs/images/overview.png)
+
 - **Your data**: it stays in a database in your own Cloudflare account
 - **No server**: Cloudflare runs the Worker and the database; one command installs and updates Peekaboo
-- **$0 a month**: the free plan covers 100,000 pageviews a day, and past a daily limit it pauses instead of billing you ([limits](docs/limits.md))
+- **$0 a month**: the free plan covers up to 100,000 pageviews a day, and past a daily limit it pauses instead of billing you ([limits](docs/limits.md))
 - **Open source**: MIT license, no paid version
 
 ## Features
@@ -14,6 +16,8 @@ Self-hosted web analytics with no server to run. Peekaboo runs serverless on you
 - Custom events, goals, public links and CSV export
 - As many sites as you like, without cookies
 - A tracking script under 1 KB compressed
+
+![The list of sites, each with its visitors and a small chart of the last 24 hours](docs/images/sites.png)
 
 ## Install
 
@@ -41,6 +45,8 @@ To record an event, call `peekaboo` anywhere on the page:
 peekaboo('signup', { plan: 'pro' });
 ```
 
+![The Events page: three events with their visitors, totals and conversion rates, and signup marked as a goal](docs/images/events.png)
+
 ## Use the SDK
 
 If your site is built with a bundler, use the npm package instead of the tag. Do not use both, or every page counts twice.
@@ -66,5 +72,7 @@ Call `init` once, in the browser entry of your app. It records every page from t
 - [Limits and privacy](docs/limits.md)
 - [Development](docs/development.md): run it locally, how the code is laid out, releasing
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
+
+The screenshots show the real dashboard with sample data.
 
 [MIT license](LICENSE). Made by [onekind](https://onekind.tech).
