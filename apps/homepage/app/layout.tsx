@@ -13,7 +13,7 @@ const instrument = Instrument_Serif({
   variable: '--font-instrument',
 });
 
-export const viewport: Viewport = { themeColor: '#131210' };
+export const viewport: Viewport = { themeColor: '#06070a' };
 
 const title = 'Peekaboo: self-hosted web analytics, no server to run';
 const description =

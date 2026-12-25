@@ -233,10 +233,7 @@ export default function Page() {
             {CHOICES.map(({ name, rows }, i) => {
               const ours = i === CHOICES.length - 1;
               return (
-                <li
-                  key={name}
-                  className={cn(PANEL, 'p-6 desk:p-8', ours && 'border-brand/50 bg-brand/5')}
-                >
+                <li key={name} className={cn(PANEL, 'p-6 desk:p-8', ours && 'border-brand/50')}>
                   <Text as="h3" variant="state" className={cn(ours && 'text-brand')}>
                     {name}
                   </Text>
@@ -336,7 +333,12 @@ export default function Page() {
         </section>
 
         <section className={cn(WRAP, 'pt-32')}>
-          <div className="grid overflow-hidden rounded-lg border border-brand/20 bg-brand/5 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div
+            className={cn(
+              PANEL,
+              'grid overflow-hidden desk:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]',
+            )}
+          >
             <div className="flex flex-col justify-center gap-5 p-6 desk:p-12">
               <Text as="h2" variant="hero">
                 $0 <Accent>a month</Accent>
@@ -346,11 +348,11 @@ export default function Page() {
                 you ever pass a daily limit, it pauses until midnight UTC. You do not get a bill.
               </Text>
             </div>
-            <dl className="flex flex-col border-brand/20 max-desk:border-t desk:border-l">
+            <dl className="flex flex-col max-desk:border-t desk:border-l">
               {FREE.map(({ number, text }) => (
                 <div
                   key={number}
-                  className="flex flex-1 flex-col justify-center gap-1 border-b border-brand/20 px-6 py-6 last:border-b-0 desk:px-10"
+                  className="flex flex-1 flex-col justify-center gap-1 border-b px-6 py-6 last:border-b-0 desk:px-10"
                 >
                   <Text as="dt" variant="band">
                     {number}

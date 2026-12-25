@@ -161,28 +161,28 @@
 
 .dark {
   color-scheme: dark;
-  --background: #131210;
-  --foreground: #f1ede2;
-  --sidebar: #1a1916;
-  --muted: #23211d;
-  --muted-foreground: #aaa598;
+  --background: #06070a;
+  --foreground: #efede6;
+  --sidebar: #0e1014;
+  --muted: #191b21;
+  --muted-foreground: #a3a4a8;
   --border: rgba(255, 255, 255, 0.1);
-  --input: #77736a;
-  --popover: #1a1916;
+  --input: #70737b;
+  --popover: #0e1014;
   --primary: #ffcf33;
-  --primary-foreground: #131210;
+  --primary-foreground: #06070a;
   --ring: #ffcf33;
   --link: #ffcf33;
-  --brand-foreground: #131210;
+  --brand-foreground: #06070a;
   --bar: rgba(255, 207, 51, 0.12);
   --bar-hover: rgba(255, 207, 51, 0.2);
   --positive: #cff56a;
   --negative: #ff9a73;
-  --chart-prev: #7d7a72;
+  --chart-prev: #777a82;
   --chart-area: rgba(255, 207, 51, 0.12);
   --grid: rgba(255, 255, 255, 0.07);
   --chart-1: #ffcf33;
-  --login-ground: #131210;
+  --login-ground: #06070a;
   --login-eyes: #ffcf33;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
