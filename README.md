@@ -15,6 +15,7 @@ Self-hosted web analytics with no server to run. Peekaboo runs serverless on you
 - Pages, sources, UTM tags, locations and devices; click any row to filter
 - Custom events, goals, public links and CSV export
 - As many sites as you like, without cookies
+- Visits are deleted after 24 months, or after 12 months or never, as you choose for each site
 - A tracking script under 1 KB compressed
 
 ![The list of sites, each with its visitors and a small chart of the last 24 hours](docs/images/sites.png)

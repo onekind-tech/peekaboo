@@ -25,6 +25,7 @@ npx @onekind/peekaboo@latest install
 - Who is online right now
 - A public link for a site, if you want to share its numbers
 - CSV export
+- Visits are deleted after 24 months, or after 12 months or never, as you choose for each site
 - Light and dark themes, on a computer or a phone
 
 Add as many sites as you like. They all live in one dashboard:
