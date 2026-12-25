@@ -123,6 +123,11 @@ const QUESTIONS = [
       'It turns the IP address, browser and site into a scrambled code with a random key that changes every day. The address itself is never stored. The trade-off: someone who returns tomorrow counts as a new visitor.',
   },
   {
+    question: 'Is it GDPR compliant?',
+    answer:
+      'Peekaboo is built to collect little: no cookies, no stored IP addresses, and data in your own Cloudflare account. Whether your site complies also depends on how you use it, so check whether you need consent and mention Peekaboo in your privacy policy.',
+  },
+  {
     question: 'Will it slow my site down?',
     answer:
       'The script is under 1 KB compressed. It downloads in the background and never holds up your page. It also works with single-page apps.',

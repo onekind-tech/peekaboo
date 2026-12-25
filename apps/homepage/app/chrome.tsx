@@ -63,6 +63,9 @@ export const Credits = () => (
       <Link href={DOCS_URL} className="text-muted-foreground hover:text-brand">
         Docs
       </Link>
+      <Link href="/privacy" className="text-muted-foreground hover:text-brand">
+        Privacy
+      </Link>
       <a href={GITHUB_URL} className="text-muted-foreground hover:text-brand">
         GitHub
       </a>

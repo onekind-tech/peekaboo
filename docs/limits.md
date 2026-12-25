@@ -16,3 +16,14 @@ Visitors get no cookies and nothing is kept in their browser; only signing in to
 The salt is deleted within an hour of the day ending, in the timezone you chose. Cloudflare keeps restorable D1 history for 7 days (30 on the paid plan) and this cannot be turned off, so until then the owner of the account could recover a deleted salt.
 
 Country, region and city come from Cloudflare; browser, system and device type from the user agent. Of a page's query string, only the `utm_` tags are kept.
+
+## Your part
+
+Peekaboo collects little, but whether your site follows privacy laws such as the GDPR also depends on how you use it. This is not legal advice.
+
+- **Tell your visitors.** Mention Peekaboo in your privacy policy: what it records, and that Cloudflare stores it for you.
+- **Check whether you need consent.** In some countries the rules cover any script that reads information from a visitor's device, with or without cookies. If you need consent, add the tag to the page only after the visitor agrees.
+- **Decide how long to keep visits.** Visits, events and totals are deleted after 24 months. In a site's settings you can choose 12 months, or keep them forever.
+- **Keep personal data out.** Leave out paths that contain names or secrets with [`data-exclude`](tracker.md), and do not send personal data in events.
+
+Peekaboo has no opt-out for visitors, and the installer cannot keep the database in one region, such as the EU.

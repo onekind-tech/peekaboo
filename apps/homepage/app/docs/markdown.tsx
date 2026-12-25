@@ -27,7 +27,7 @@ const headingId = (text: string) =>
     .replace(/\s/g, '-');
 
 function siteUrl(url: string, from: string): string {
-  if (/^(https?:|#)/.test(url)) return url;
+  if (/^(https?:|mailto:|#)/.test(url)) return url;
   const [path = '', hash] = url.split('#');
   const target = join(from, '..', path);
   if (!existsSync(join(ROOT, target))) throw new Error(`${from} links to ${url}, which is missing`);
