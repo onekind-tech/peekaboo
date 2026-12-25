@@ -403,6 +403,12 @@ test('hits keep their campaign, referrer and system', async () => {
   });
 });
 
+test('a made-up referrer cannot fill the database', async () => {
+  await hit({ path: '/', referrer: `https://${'a'.repeat(5000)}.com/` });
+  const [row] = await db.select().from(schema.hits);
+  expect([row?.referrer.length, row?.source.length]).toEqual([253, 253]);
+});
+
 test('the sites list sums up the last 24 hours of each site', async () => {
   const now = Date.now();
   await insert(now - 1000, 'a');

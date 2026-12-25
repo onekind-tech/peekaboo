@@ -5,6 +5,9 @@ import { browserOf, deviceOf, osOf } from '../../visitors/user-agent.ts';
 import type { VisitorsService } from '../../visitors/visitors-service/visitors.service.ts';
 import type { HitRepository } from '../hit-repository/hit.repository.ts';
 
+// The longest a real domain can be.
+const MAX_HOST = 253;
+
 export class HitsService {
   constructor(
     private readonly hitRepository: HitRepository,
@@ -15,7 +18,7 @@ export class HitsService {
   async record({ siteId, ...input }: RequestRecordHitDto, client: BeaconClient): Promise<void> {
     const sighting = await this.visitorsService.identify(client, siteId);
     if (!sighting) return;
-    const host = hostOf(input.referrer);
+    const host = hostOf(input.referrer).slice(0, MAX_HOST);
     const referrer = [sighting.site, hostOf(client.origin)].includes(host) ? '' : host;
     await this.hitRepository.insert({
       ...sighting,
