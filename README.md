@@ -53,7 +53,9 @@ Call `init` once, in the browser entry of your app. It records every page from t
 
 ## More
 
-- [Installing](docs/install.md): other ways to install, tag options, updating, removing, limits and privacy
+- [Install](docs/install.md), [add the tracker](docs/tracker.md), [events and goals](docs/events.md)
+- [Manage](docs/manage.md): update, reset the password, use your own domain, remove
+- [Limits and privacy](docs/limits.md)
 - [Development](docs/development.md): run it locally, how the code is laid out, releasing
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
 

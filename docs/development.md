@@ -47,6 +47,8 @@ Run `pnpm preview`, add a site, and put the tag it shows you in any page, for ex
 | `packages/contracts`, `shared` | Types and helpers used by both the API and dashboard  |
 | `packages/api-client`          | Typed API client and React hooks                      |
 
+The homepage shows the files in `docs/`, except this one, and the SDK's README under `/docs`. A new page also needs a line in `apps/homepage/app/docs/pages.ts`.
+
 The API goes handler, service, repository. [AGENTS.md](../AGENTS.md) has the rules for each layer and for the dashboard; read it before your first change.
 
 ## Deploy the homepage
