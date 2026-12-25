@@ -26,7 +26,7 @@
   "scripts": {
     "build": "rm -rf dist && pnpm --filter @onekind/peekaboo-web build && pnpm build:app && pnpm build:bin",
     "build:app": "pnpm --filter @onekind/peekaboo-api bundle && mkdir -p dist/app/apps/web dist/app/packages/db && cp ../../apps/api/wrangler.jsonc dist/app/apps/api/ && cp -R ../../apps/web/out dist/app/apps/web/ && cp -R ../db/migrations dist/app/packages/db/",
-    "build:bin": "esbuild src/install.ts --platform=node --format=esm --target=node22 --outfile=dist/install.js --log-level=warning",
+    "build:bin": "esbuild src/install.ts --bundle --packages=external --platform=node --format=esm --target=node22 --outfile=dist/install.js --log-level=warning",
     "prepack": "pnpm build",
     "typecheck": "tsc --noEmit"
   },

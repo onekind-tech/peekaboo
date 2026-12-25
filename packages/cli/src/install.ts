@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { parseDomain } from './domain.ts';
 
 const PASSWORD = 'DASH_PASSWORD';
 const WRANGLER = join(
@@ -48,11 +49,8 @@ Avoid names such as stats. or analytics., which ad blockers look for.`);
   try {
     for (;;) {
       const answer = await prompt.question('Domain, such as peek.example.com (Enter to skip): ');
-      const domain = answer
-        .trim()
-        .toLowerCase()
-        .replace(/^https?:\/\/|\/+$/g, '');
-      if (!domain || /^([a-z0-9-]+\.)+[a-z0-9-]+$/.test(domain)) return domain;
+      const domain = parseDomain(answer);
+      if (domain !== undefined) return domain;
       console.log('That is not a domain.');
     }
   } finally {

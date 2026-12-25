@@ -19,16 +19,17 @@ pnpm dev
 
 ## Commands
 
-| Command                 | What it does                                             |
-| ----------------------- | -------------------------------------------------------- |
-| `pnpm check`            | Types, lint, format, unused code and tests; CI runs this |
-| `pnpm test`             | Only the tests, against a throwaway local database       |
-| `pnpm preview`          | The production build, served by the Worker on :8787      |
-| `pnpm seed`             | Replaces the made-up traffic in the local database       |
-| `pnpm db:generate`      | Writes a migration after a change to the models          |
-| `pnpm run deploy`       | Deploys your copy to your Cloudflare account             |
-| `pnpm preview:homepage` | The production homepage, served by its Worker on :8788   |
-| `pnpm deploy:homepage`  | Deploys the homepage, for maintainers                    |
+| Command                 | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `pnpm check`            | Types, lint, format, unused code and tests; CI runs this                |
+| `pnpm test`             | Only the tests, against a throwaway local database                      |
+| `pnpm test:browser`     | Signs in and counts a visit in a real Chrome, which has to be installed |
+| `pnpm preview`          | The production build, served by the Worker on :8787                     |
+| `pnpm seed`             | Replaces the made-up traffic in the local database                      |
+| `pnpm db:generate`      | Writes a migration after a change to the models                         |
+| `pnpm run deploy`       | Deploys your copy to your Cloudflare account                            |
+| `pnpm preview:homepage` | The production homepage, served by its Worker on :8788                  |
+| `pnpm deploy:homepage`  | Deploys the homepage, for maintainers                                   |
 
 ## Try the tracker
 

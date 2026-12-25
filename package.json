@@ -22,6 +22,7 @@
     "db:migrate": "pnpm --filter @onekind/peekaboo-api migrate",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
+    "test:browser": "pnpm build && pnpm --filter @onekind/peekaboo-web exec playwright test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
