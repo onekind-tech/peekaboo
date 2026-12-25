@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 export const WRAP = 'mx-auto w-full max-w-[1248px] px-5 desk:px-6';
+export const INSTALL_COMMAND = 'npx @onekind/peekaboo@latest install';
 export const DOCS_URL = '/docs/install';
 export const NAV_LINK =
   'rounded-md px-3 py-2 text-base text-muted-foreground transition-colors hover:text-foreground';

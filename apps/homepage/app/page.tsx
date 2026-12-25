@@ -8,7 +8,16 @@ import { EVENT_CALL, GITHUB_URL } from '@/lib/links';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Accent, Credits, DOCS_URL, Header, Label, NAV_LINK, WRAP } from './chrome';
+import {
+  Accent,
+  Credits,
+  DOCS_URL,
+  Header,
+  INSTALL_COMMAND,
+  Label,
+  NAV_LINK,
+  WRAP,
+} from './chrome';
 import { Code } from './code';
 import { Demo } from './demo';
 import { InstallCommand } from './install-command';
@@ -80,7 +89,7 @@ const STEPS = [
   {
     title: 'Install it',
     text: 'One command opens the Cloudflare login and creates the Worker and its database.',
-    code: 'npx @onekind/peekaboo install',
+    code: INSTALL_COMMAND,
     lang: 'sh',
   },
   {

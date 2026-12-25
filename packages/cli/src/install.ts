@@ -106,5 +106,5 @@ if (process.argv[2] === 'install') {
   }
 } else {
   rmSync(copy, { recursive: true, force: true });
-  console.log('Usage: npx @onekind/peekaboo install');
+  console.log('Usage: npx @onekind/peekaboo@latest install');
 }
