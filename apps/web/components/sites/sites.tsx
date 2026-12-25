@@ -1,7 +1,6 @@
 'use client';
 
 import { SearchInput } from '@/components/common/search-input';
-import { SelectMenu } from '@/components/common/select-menu';
 import { PlainFrame } from '@/components/layout/plain-frame';
 import { TimezoneForm } from '@/components/settings/timezone-form';
 import { changeOf, Delta } from '@/components/stats/delta';
@@ -19,10 +18,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-const SORT_OPTIONS = [
-  { value: 'visitors', label: 'Most visitors' },
-  { value: 'name', label: 'Name' },
-];
+// So few are found at a glance, without a search.
+const FEW_SITES = 6;
 
 const hrefOf = (host: string) => `/overview?${new URLSearchParams({ site: host })}`;
 
@@ -69,23 +66,16 @@ export function Sites() {
 function SiteList({ sites }: { sites: SiteStatsView[] }) {
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get('q') ?? '');
-  const sort = params.get('sort') === 'name' ? 'name' : 'visitors';
 
-  const setParam = (name: string, value: string) => {
-    const next = new URLSearchParams(params);
-    if (value) next.set(name, value);
-    else next.delete(name);
-    window.history.replaceState(null, '', `?${next}`);
-  };
   const find = (value: string) => {
     setSearch(value);
-    setParam('q', value);
+    window.history.replaceState(null, '', value ? `?${new URLSearchParams({ q: value })}` : '?');
   };
 
   const total = sites.reduce((sum, site) => sum + site.visitors, 0);
   const shown = sites
     .filter((site) => site.host.includes(search.trim().toLowerCase()))
-    .sort((a, b) => (sort === 'name' ? a.host.localeCompare(b.host) : b.visitors - a.visitors));
+    .sort((a, b) => b.visitors - a.visitors);
   const only = sites.length === 1 ? sites[0] : undefined;
 
   return (
@@ -100,16 +90,8 @@ function SiteList({ sites }: { sites: SiteStatsView[] }) {
             {Format.plural(total, 'visitor')} in the last 24 hours
           </Text>
         </div>
-        {sites.length > 1 && (
-          <>
-            <SearchInput label="Search sites" value={search} onChange={find} />
-            <SelectMenu
-              label="Sort sites"
-              options={SORT_OPTIONS}
-              value={sort}
-              onChange={(next) => setParam('sort', next)}
-            />
-          </>
+        {(sites.length > FEW_SITES || search) && (
+          <SearchInput label="Search sites" value={search} onChange={find} />
         )}
         <AddSite />
       </div>
@@ -136,51 +118,44 @@ function SiteList({ sites }: { sites: SiteStatsView[] }) {
           Check the spelling, or add it as a new site.
         </StateMessage>
       )}
-      {sites.length > 1 && shown.length > 0 && <SiteRows sites={shown} />}
+      {sites.length > 1 && shown.length > 0 && <SiteCards sites={shown} />}
     </>
   );
 }
 
-const ROW =
-  'grid grid-cols-[minmax(0,1fr)_72px_60px] items-center gap-x-2.5 gap-y-0.5 border-b desk:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_90px_90px] desk:gap-8';
-
-const SiteRows = ({ sites }: { sites: SiteStatsView[] }) => (
-  <div>
-    <div aria-hidden="true" className={cn(ROW, 'h-9 font-medium')}>
-      <span>Site</span>
-      <span className="max-desk:hidden">Last 24 hours, by hour</span>
-      <span className="text-right">Visitors</span>
-      <span className="text-right">Change</span>
-    </div>
-    <ul>
-      {sites.map((site) => (
-        <li key={site.host}>
-          <Link
-            href={hrefOf(site.host)}
-            className={cn(
-              ROW,
-              'h-19 content-center border-grid hover:bg-sidebar desk:h-14 desk:content-normal',
-            )}
-          >
-            <Text variant="section" className="truncate" title={site.host}>
-              {site.host}
-            </Text>
-            <Sparkline
-              values={site.hours}
-              className="h-7 overflow-visible max-desk:col-start-1 max-desk:row-start-2 desk:h-9"
-            />
-            <span className="text-right text-xl font-semibold tracking-[-0.015em] max-desk:row-span-2 max-desk:row-start-1">
-              {Format.count(site.visitors)}
-              <span className="sr-only"> {Format.plural(site.visitors, 'visitor')}</span>
+const SiteCards = ({ sites }: { sites: SiteStatsView[] }) => (
+  <ul className="grid gap-4 desk:grid-cols-2">
+    {sites.map((site) => (
+      <li key={site.host}>
+        <Link
+          href={hrefOf(site.host)}
+          className="flex flex-col gap-3 overflow-hidden rounded-lg border bg-sidebar pt-4 transition-colors hover:border-muted-foreground"
+        >
+          <span className="flex items-start justify-between gap-4 px-5">
+            <span className="flex min-w-0 flex-col gap-1 pt-1">
+              <Text variant="section" className="truncate" title={site.host}>
+                {site.host}
+              </Text>
+              {site.lastHitAt === null ? (
+                <Text variant="note" tone="muted" className="font-medium">
+                  No visits yet
+                </Text>
+              ) : (
+                <SiteDelta site={site} />
+              )}
             </span>
-            <span className="flex justify-end text-right max-desk:col-start-3 max-desk:row-span-2 max-desk:row-start-1">
-              <SiteDelta site={site} />
+            <span className="flex flex-col items-end">
+              <Text variant="state">{Format.count(site.visitors)}</Text>
+              <Text variant="note" tone="muted">
+                {Format.plural(site.visitors, 'visitor')}
+              </Text>
             </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </div>
+          </span>
+          <Sparkline values={site.hours} className="h-16" />
+        </Link>
+      </li>
+    ))}
+  </ul>
 );
 
 const SiteDelta = ({ site: { visitors, previousVisitors } }: { site: SiteStatsView }) => (
@@ -209,8 +184,10 @@ const OnlySite = ({ site }: { site: SiteStatsView }) => (
 const SitesSkeleton = () => (
   <Loading className="gap-6">
     <Skeleton className="h-12 w-60 rounded-sm" />
-    {Array.from({ length: 6 }, (_, i) => (
-      <Skeleton key={i} className="h-8 rounded-sm" />
-    ))}
+    <div className="grid gap-4 desk:grid-cols-2">
+      {Array.from({ length: 4 }, (_, i) => (
+        <Skeleton key={i} className="h-38 rounded-lg" />
+      ))}
+    </div>
   </Loading>
 );
