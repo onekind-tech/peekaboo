@@ -21,7 +21,7 @@ import {
 
 const { daily, hits, sites } = schema;
 
-const TOP_ROWS = 10;
+const TOP_ROWS = 5;
 const TAGS = new Set<Dimension>(UTM_TAGS);
 
 const TOTALS = sql.raw(`

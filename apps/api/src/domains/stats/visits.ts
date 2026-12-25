@@ -15,7 +15,7 @@ const VISIT_GAP_MS = 30 * Time.MINUTE;
 
 // Only the page a visitor arrives on knows where they came from. The whole visit takes these values
 // from its first hit that has a source.
-const ARRIVAL = new Set<Dimension>(['source', 'referrer', ...UTM_TAGS]);
+const ARRIVAL = new Set<Dimension>(['source', ...UTM_TAGS]);
 
 export const isFiltered = ({ filters }: StatsScope): boolean =>
   Object.values(filters).some((value) => value !== undefined);

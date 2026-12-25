@@ -64,7 +64,6 @@ export class StatsService {
         path: top('path'),
         source: top('source'),
         country: top('country'),
-        browser: top('browser'),
         device: top('device'),
       },
     };
@@ -132,13 +131,12 @@ export class StatsService {
     ]);
     const lastHitAt = new Map(lastHits.map((row) => [row.site, row.ts]));
 
-    return sites.map(({ host, publicId }) => {
+    return sites.map(({ host }) => {
       const slots = new Map(
         activity.filter((row) => row.site === host).map((row) => [row.slot, row.visitors]),
       );
       return {
         host,
-        publicId,
         lastHitAt: lastHitAt.get(host) ?? null,
         visitors: slots.get('current') ?? 0,
         previousVisitors: slots.get('previous') ?? 0,

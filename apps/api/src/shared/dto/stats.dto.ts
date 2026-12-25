@@ -112,7 +112,6 @@ export interface ResponseBreakdownDto {
 
 export interface ResponseSiteStatsDto {
   host: string;
-  publicId: string | null;
   // Null until the first visit arrives.
   lastHitAt: number | null;
   visitors: number;

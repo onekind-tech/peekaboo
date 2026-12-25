@@ -1,7 +1,7 @@
 import type { Dimension } from '@onekind/peekaboo-contracts';
 import { Format } from '@onekind/peekaboo-shared';
 
-export type FilterKind = Exclude<Dimension, 'referrer'> | 'event';
+export type FilterKind = Dimension | 'event';
 
 export const FILTER_LABELS: Record<FilterKind, string> = {
   path: 'Page',

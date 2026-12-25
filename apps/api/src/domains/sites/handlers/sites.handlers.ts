@@ -24,9 +24,10 @@ export class SiteHandlers {
     return c.body(null, 204);
   });
 
-  readonly share = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) =>
-    c.json(success(await this.sitesService.share(c.req.valid('param').host))),
-  );
+  readonly share = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) => {
+    await this.sitesService.share(c.req.valid('param').host);
+    return c.body(null, 204);
+  });
 
   readonly unshare = factory.createHandlers(validate('param', RequestSiteParamDto), async (c) => {
     await this.sitesService.unshare(c.req.valid('param').host);

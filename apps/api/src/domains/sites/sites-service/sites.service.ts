@@ -30,10 +30,9 @@ export class SitesService {
   }
 
   // Sharing again after unsharing makes a new link, so the old one stays dead.
-  async share(host: string): Promise<ResponseSiteDto> {
-    const site = await this.requireSite(host);
-    if (site.publicId) return toResponseSiteDto(site);
-    return toResponseSiteDto(await this.siteRepository.setPublicId(host, crypto.randomUUID()));
+  async share(host: string): Promise<void> {
+    const { publicId } = await this.requireSite(host);
+    if (!publicId) await this.siteRepository.setPublicId(host, crypto.randomUUID());
   }
 
   async unshare(host: string): Promise<void> {

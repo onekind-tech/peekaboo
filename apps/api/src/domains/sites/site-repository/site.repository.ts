@@ -18,8 +18,8 @@ export class SiteRepository {
     return this.db.select().from(sites).where(eq(sites.publicId, publicId)).get();
   }
 
-  setPublicId(host: string, publicId: string | null) {
-    return this.db.update(sites).set({ publicId }).where(eq(sites.host, host)).returning().get();
+  async setPublicId(host: string, publicId: string | null): Promise<void> {
+    await this.db.update(sites).set({ publicId }).where(eq(sites.host, host));
   }
 
   // Known limit: one statement per table. Delete in slices if a site outgrows D1's query time limit.

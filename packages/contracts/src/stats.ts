@@ -1,4 +1,4 @@
-export const TOP_DIMENSIONS = ['path', 'source', 'country', 'browser', 'device'] as const;
+export const TOP_DIMENSIONS = ['path', 'source', 'country', 'device'] as const;
 export type TopDimension = (typeof TOP_DIMENSIONS)[number];
 
 export const UTM_TAGS = [
@@ -12,9 +12,9 @@ export type UtmTag = (typeof UTM_TAGS)[number];
 
 export const DIMENSIONS = [
   ...TOP_DIMENSIONS,
+  'browser',
   'entry',
   'exit',
-  'referrer',
   ...UTM_TAGS,
   'region',
   'city',

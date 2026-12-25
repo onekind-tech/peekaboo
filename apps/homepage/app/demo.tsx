@@ -61,7 +61,6 @@ const STATS: Stats = {
       ['GB', 142, 368],
       ['FR', 97, 240],
     ]),
-    browser: [],
     device: rows([
       ['Desktop', 905, 2511],
       ['Mobile', 474, 1089],

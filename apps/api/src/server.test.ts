@@ -144,7 +144,6 @@ test('records hits and reports them for every range', async () => {
     expect(s.top.path[0]).toEqual({ name: '/', views: 2, visitors: 2 });
     expect(names(s.top.source)).toEqual(['google.com', 'newsletter']);
     expect(names(s.top.device)).toEqual(['Desktop', 'Mobile']);
-    expect(names(s.top.browser)).toEqual(['Chrome', 'Safari']);
   }
 });
 
@@ -445,12 +444,11 @@ test('goals are marked, listed before they are reached, and counted over time', 
 test('a public link serves stored snapshots of one site until it is turned off', async () => {
   await hit({ path: '/' });
   await track({ name: 'signup' });
-  const share = async () =>
-    (
-      (await (await send('PUT', '/v1/sites/example.com/public-link')).json()) as {
-        data: { publicId: string };
-      }
-    ).data.publicId;
+  const share = async () => {
+    expect((await send('PUT', '/v1/sites/example.com/public-link')).status).toBe(204);
+    const [site] = await read<Array<{ publicId: string }>>('/v1/sites');
+    return site?.publicId;
+  };
   const id = await share();
   expect(await share()).toBe(id);
 
