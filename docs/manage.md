@@ -24,6 +24,8 @@ The domain has to be on the same Cloudflare account. The installer asks for one 
 2. Add a custom domain, such as `peek.acme.dev`. Avoid names such as `stats.` or `analytics.`, which ad blockers look for.
 3. Check that the `workers.dev` address is still on, then change the address in your tags. Turn the old one off only when no tag uses it.
 
+Whether you or the installer added the domain, also turn on **Always Use HTTPS**, so your password is never sent unencrypted. In the Cloudflare dashboard, open the domain and go to **SSL/TLS**, then **Edge Certificates**. The setting applies to every address on that domain.
+
 ## Remove Peekaboo
 
 ```sh
