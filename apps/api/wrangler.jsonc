@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "peekaboo",
   "main": "src/main.ts",
+  // Tags may still use this address after a custom domain is added.
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "../web/out",
