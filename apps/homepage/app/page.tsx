@@ -95,7 +95,7 @@ const STEPS = [
   {
     title: 'Choose a password',
     text: 'The installer asks for it. Everyone who should see your numbers uses the same one.',
-    code: 'Enter a secret value: ********',
+    code: 'Install Peekaboo at peek.acme.dev with the password ••••••••',
     lang: 'text',
   },
   {
