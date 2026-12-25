@@ -47,6 +47,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@onekind/prompts": "0.0.1",
     "wrangler": "4.172.1"
   },
   "devDependencies": {

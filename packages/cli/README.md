@@ -43,9 +43,9 @@ npx @onekind/peekaboo@latest install
 The installer:
 
 1. opens the Cloudflare login, if you are not signed in yet
-2. creates one Worker and one D1 database, both named `peekaboo`
-3. asks you to choose the password for your dashboard
-4. asks whether you want to use your own domain, such as `peek.example.com`
+2. asks for the address, which is a free `workers.dev` one or your own domain, such as `peek.example.com`
+3. asks you to choose the password for your dashboard, of at least 12 characters
+4. creates one Worker and one D1 database, both named `peekaboo`
 5. prints the address of your dashboard
 
 ## Add your first site
@@ -70,7 +70,7 @@ peekaboo('signup', { plan: 'pro' });
 
 ## Update
 
-Run the same command again. Your data, password and domain stay.
+Run the same command again. It asks nothing, and your data, password and domain stay.
 
 ```sh
 npx @onekind/peekaboo@latest install

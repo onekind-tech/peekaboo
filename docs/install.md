@@ -10,7 +10,12 @@ Needs Node 22.12 or newer.
 npx @onekind/peekaboo@latest install
 ```
 
-It opens the Cloudflare login if you need it, creates the Worker and the database, asks you to choose the dashboard password and whether to use your own domain, and prints the address. A new address can take a few minutes to start working.
+It opens the Cloudflare login if you need it, then asks for two things:
+
+- **The address:** a free `workers.dev` one, or your own domain on the same Cloudflare account. Avoid names such as `stats.` or `analytics.`, which ad blockers look for.
+- **The dashboard password**, of at least 12 characters.
+
+Then it creates the Worker and the database and prints the address, which can take a few minutes to start working. If your Cloudflare account has never had a Worker, Cloudflare may first want you to choose a `workers.dev` name: open the link it shows, choose one and press Enter to try again.
 
 ## From the code
 
