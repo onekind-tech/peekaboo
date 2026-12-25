@@ -1,6 +1,6 @@
 # @onekind/peekaboo
 
-Installs [Peekaboo](https://github.com/onekind-tech/peekaboo), self-hosted web analytics, on your Cloudflare account.
+Installs [Peekaboo](https://github.com/onekind-tech/peekaboo) on your own Cloudflare account: self-hosted web analytics with no server to run. The free plan is enough.
 
 ```sh
 npx @onekind/peekaboo@latest install

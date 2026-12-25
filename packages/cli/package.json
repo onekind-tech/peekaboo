@@ -1,7 +1,21 @@
 {
   "name": "@onekind/peekaboo",
   "version": "0.1.0",
-  "description": "Installs Peekaboo, self-hosted web analytics, on your Cloudflare account",
+  "description": "Self-hosted web analytics with no server to run. Installs Peekaboo on your own Cloudflare account; the free plan is enough.",
+  "keywords": [
+    "analytics",
+    "web-analytics",
+    "self-hosted",
+    "open-source",
+    "serverless",
+    "cloudflare",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "privacy",
+    "cookieless",
+    "google-analytics-alternative",
+    "plausible-alternative"
+  ],
   "license": "MIT",
   "type": "module",
   "repository": {

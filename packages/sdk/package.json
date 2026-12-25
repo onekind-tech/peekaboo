@@ -1,7 +1,18 @@
 {
   "name": "@onekind/peekaboo-sdk",
   "version": "0.1.0",
-  "description": "Browser SDK for Peekaboo, self-hosted web analytics on Cloudflare",
+  "description": "Browser SDK for Peekaboo, self-hosted web analytics with no server to run",
+  "keywords": [
+    "analytics",
+    "web-analytics",
+    "tracking",
+    "pageviews",
+    "events",
+    "sdk",
+    "privacy",
+    "cookieless",
+    "cloudflare"
+  ],
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

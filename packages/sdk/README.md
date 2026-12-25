@@ -1,6 +1,6 @@
 # @onekind/peekaboo-sdk
 
-Browser SDK for [Peekaboo](https://github.com/onekind-tech/peekaboo), self-hosted web analytics on Cloudflare. No dependencies and no cookies.
+Browser SDK for [Peekaboo](https://github.com/onekind-tech/peekaboo), self-hosted web analytics with no server to run. No dependencies and no cookies.
 
 Use it when your site is built with a bundler. Otherwise the script tag does the same job; do not use both on one site, or every page counts twice.
 

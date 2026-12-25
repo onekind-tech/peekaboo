@@ -1,11 +1,19 @@
 # Peekaboo
 
-Free, open-source web analytics that runs entirely on your own Cloudflare account. No cookies, one password, as many sites as you like.
+Self-hosted web analytics with no server to run. Peekaboo runs serverless on your own Cloudflare account, and the free plan is enough.
+
+- **Your data**: it stays in a database in your own Cloudflare account
+- **No server**: Cloudflare runs the Worker and the database; one command installs and updates Peekaboo
+- **$0 a month**: the free plan covers 100,000 pageviews a day, and past a daily limit it pauses instead of billing you ([limits](docs/limits.md))
+- **Open source**: MIT license, no paid version
+
+## Features
 
 - Visitors, pageviews, visits, bounce rate and visit duration, compared with the previous period
 - Pages, sources, UTM tags, locations and devices; click any row to filter
 - Custom events, goals, public links and CSV export
-- A tracking script of about 1 KB
+- As many sites as you like, without cookies
+- A tracking script under 1 KB compressed
 
 ## Install
 
@@ -59,4 +67,4 @@ Call `init` once, in the browser entry of your app. It records every page from t
 - [Development](docs/development.md): run it locally, how the code is laid out, releasing
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
 
-MIT licensed. Made by [onekind](https://onekind.tech).
+[MIT license](LICENSE). Made by [onekind](https://onekind.tech).
