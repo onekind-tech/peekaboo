@@ -1,6 +1,6 @@
 {
   "name": "@onekind/peekaboo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Self-hosted web analytics with no server to run. Installs Peekaboo on your own Cloudflare account; the free plan is enough.",
   "keywords": [
     "analytics",

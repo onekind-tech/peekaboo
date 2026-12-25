@@ -1,6 +1,6 @@
 {
   "name": "@onekind/peekaboo-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser SDK for Peekaboo, self-hosted web analytics with no server to run",
   "keywords": [
     "analytics",
