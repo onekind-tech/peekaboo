@@ -41,7 +41,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               className={cn(
                 'flex items-center border-b-3 px-2.5 pt-[3px] whitespace-nowrap focus-visible:-outline-offset-3',
                 slug === current
-                  ? 'border-chart-1 font-semibold'
+                  ? 'border-brand font-semibold'
                   : 'border-transparent font-medium text-muted-foreground hover:text-foreground',
               )}
             >

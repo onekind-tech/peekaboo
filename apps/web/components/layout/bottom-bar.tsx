@@ -12,7 +12,7 @@ const tab = (on: boolean) =>
   cn(
     'flex flex-col items-center gap-[3px] pt-[9px] pb-[11px] text-xs',
     on
-      ? 'font-bold text-foreground shadow-[inset_0_3px_0_var(--chart-1)]'
+      ? 'font-bold text-foreground shadow-[inset_0_3px_0_var(--brand)]'
       : 'font-medium text-muted-foreground',
   );
 

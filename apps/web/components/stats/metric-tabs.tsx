@@ -35,7 +35,7 @@ export const MetricTabs = ({ current, previous, selected, onSelect }: MetricTabs
           className={cn(
             '-mb-px flex min-w-0 flex-col items-start gap-1 border border-t-3 border-transparent px-3 pt-2.5 pb-3 text-left first:col-span-2 desk:px-4 desk:pt-3 desk:pb-4 desk:first:col-span-1',
             on
-              ? 'border-x-border border-t-chart-1 border-b-border bg-background desk:border-b-background'
+              ? 'border-x-border border-t-brand border-b-border bg-background desk:border-b-background'
               : 'hover:bg-sidebar',
           )}
         >

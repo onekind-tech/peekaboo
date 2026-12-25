@@ -149,8 +149,8 @@
   --link: #006c93;
   --brand: #ffcf33;
   --brand-foreground: #132226;
-  --bar: #ddedf3;
-  --bar-hover: #c6e1eb;
+  --bar: #fff0bf;
+  --bar-hover: #ffe596;
   --positive: #1a7341;
   --negative: #b3361b;
   --chart-prev: #7d8e94;
@@ -179,34 +179,34 @@
 
 .dark {
   color-scheme: dark;
-  --background: #142025;
-  --foreground: #e8eff0;
-  --sidebar: #0e181c;
-  --muted: #1e2d33;
-  --muted-foreground: #9db0b6;
-  --border: #2a3b42;
-  --input: #647a82;
-  --popover: #1a282e;
-  --primary: #e8eff0;
-  --primary-foreground: #142025;
-  --ring: #7cc8de;
-  --link: #7cc8de;
-  --brand: #f5c83b;
-  --brand-foreground: #132226;
-  --bar: #1d3a45;
-  --bar-hover: #264b59;
-  --positive: #6ccb8e;
-  --negative: #ff9478;
-  --chart-prev: #70868e;
-  --chart-area: rgba(59, 163, 192, 0.14);
-  --grid: #22323a;
-  --chart-1: #3ba3c0;
-  --chart-2: #c98500;
+  --background: #131210;
+  --foreground: #f1ede2;
+  --sidebar: #1a1916;
+  --muted: #23211d;
+  --muted-foreground: #aaa598;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: #77736a;
+  --popover: #1a1916;
+  --primary: #ffcf33;
+  --primary-foreground: #131210;
+  --ring: #ffcf33;
+  --link: #ffcf33;
+  --brand: #ffcf33;
+  --brand-foreground: #131210;
+  --bar: rgba(255, 207, 51, 0.12);
+  --bar-hover: rgba(255, 207, 51, 0.2);
+  --positive: #cff56a;
+  --negative: #ff9a73;
+  --chart-prev: #7d7a72;
+  --chart-area: rgba(255, 207, 51, 0.12);
+  --grid: rgba(255, 255, 255, 0.07);
+  --chart-1: #ffcf33;
+  --chart-2: #6e8bff;
   --chart-3: #d9628a;
   --chart-4: #9a78d6;
   --chart-5: #6e9e2f;
-  --login-ground: #0e181c;
-  --login-eyes: #f5c83b;
+  --login-ground: #131210;
+  --login-eyes: #ffcf33;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   --card: var(--background);
   --card-foreground: var(--foreground);
@@ -230,7 +230,7 @@
 }
 
 @utility type-hero {
-  font: 700 44px/46px var(--font-brand);
+  font: 500 44px/46px var(--font-brand);
   letter-spacing: -0.045em;
   @variant desk {
     font-size: 76px;
@@ -239,17 +239,17 @@
 }
 
 @utility type-wordmark {
-  font: 700 52px/56px var(--font-brand);
+  font: 500 52px/56px var(--font-brand);
   letter-spacing: -0.035em;
 }
 
 @utility type-band {
-  font: 700 36px/42px var(--font-brand);
+  font: 500 36px/42px var(--font-brand);
   letter-spacing: -0.03em;
 }
 
 @utility type-title {
-  font: 700 26px/32px var(--font-brand);
+  font: 500 26px/32px var(--font-brand);
   letter-spacing: -0.025em;
   @variant desk {
     font-size: 28px;
@@ -258,7 +258,7 @@
 }
 
 @utility type-state {
-  font: 700 24px/30px var(--font-brand);
+  font: 500 24px/30px var(--font-brand);
   letter-spacing: -0.02em;
 }
 

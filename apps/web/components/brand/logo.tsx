@@ -34,7 +34,7 @@ export const LogoMark = ({ size = 28, busy = false }: { size?: number; busy?: bo
 export const Logo = ({ nameClassName }: { nameClassName?: string }) => (
   <Link
     href="/sites"
-    className="flex h-11 shrink-0 items-center gap-[9px] font-brand text-[19px] leading-6 font-bold tracking-[-0.02em]"
+    className="flex h-11 shrink-0 items-center gap-[9px] font-brand text-[19px] leading-6 font-medium tracking-[-0.03em]"
   >
     <LogoMark busy={useIsFetching() > 0} />
     <span className={nameClassName}>peekaboo</span>
