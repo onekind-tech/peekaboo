@@ -14,6 +14,7 @@
     "cloudflare"
   ],
   "author": "onekind <help@onekind.tech> (https://onekind.tech)",
+  "homepage": "https://peekaboo.onekind.tech/docs/sdk",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
