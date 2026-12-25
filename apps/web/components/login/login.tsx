@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useSignIn } from '@onekind/peekaboo-api-client/react';
 import { Time } from '@onekind/peekaboo-shared';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -18,12 +19,13 @@ export function Login() {
   const router = useRouter();
   const signIn = useSignIn();
   const [password, setPassword] = useState('');
+  const [shown, setShown] = useState(false);
   const status = signIn.error?.status;
   const locked = status === 429;
 
   let eyes: EyesState = 'open';
-  if (password || locked) eyes = 'shut';
-  else if (status) eyes = 'side';
+  if (locked || (password && !shown)) eyes = 'shut';
+  else if (status && !password) eyes = 'side';
 
   const submit = () =>
     signIn.mutate(password, {
@@ -49,18 +51,31 @@ export function Login() {
         <Text as="label" htmlFor="password" variant="section">
           Password
         </Text>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          disabled={locked}
-          aria-invalid={status === 401}
-          aria-describedby="password-note"
-          className="h-12 border-foreground text-[16px] desk:h-12"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <div className="relative">
+          <Input
+            id="password"
+            type={shown ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+            disabled={locked}
+            aria-invalid={status === 401}
+            aria-describedby="password-note"
+            className="h-12 pr-13 border-foreground text-[16px] desk:h-12"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Show password"
+            aria-pressed={shown}
+            disabled={locked}
+            onClick={() => setShown(!shown)}
+            className="absolute top-0.5 right-0.5 size-11 text-muted-foreground"
+          >
+            {shown ? <EyeOffIcon /> : <EyeIcon />}
+          </Button>
+        </div>
         <Button
           type="submit"
           disabled={locked || signIn.isPending}
