@@ -66,5 +66,16 @@ test('from signing in to seeing a visit on every screen', async ({ page, context
     await expect(main.getByText(shows[slug] ?? 'No cookies are used').first()).toBeVisible();
     await expect(page.getByText('This data did not load')).toBeHidden();
   }
+
+  const keep = main.getByRole('combobox', { name: 'How long to keep visits' });
+  await keep.click();
+  await page.getByRole('option', { name: '12 months' }).click();
+  await main.getByRole('button', { name: 'Delete older visits' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByRole('textbox').fill('acme.dev');
+  await dialog.getByRole('button', { name: 'Delete older visits' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(keep).toContainText('12 months');
   expect(problems).toEqual([]);
 });

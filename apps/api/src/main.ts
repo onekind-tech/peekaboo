@@ -14,6 +14,7 @@ export default {
   async scheduled(_event: unknown, env: Bindings) {
     app ??= bootstrap(env);
     await app.visitorsService.forgetOldSalts();
+    await app.sitesService.removeExpired();
     await app.statsService.rollUp();
   },
 };

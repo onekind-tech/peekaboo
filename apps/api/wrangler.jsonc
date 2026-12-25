@@ -10,7 +10,7 @@
     // The dashboard holds no data itself, so it is served without a password.
     "run_worker_first": ["/v1/*"],
   },
-  // Stores the totals of the day that ended, and deletes its salt.
+  // Stores the totals of the day that ended, and deletes its salt and expired visits.
   // Hourly, because midnight depends on the timezone.
   "triggers": { "crons": ["5 * * * *"] },
   "ratelimits": [

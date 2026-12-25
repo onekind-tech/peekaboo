@@ -1,4 +1,4 @@
-import type { PresetRange } from '@onekind/peekaboo-contracts';
+import type { KeepMonths, PresetRange } from '@onekind/peekaboo-contracts';
 import { useMutation, useQuery, useQueryClient, type Query } from '@tanstack/react-query';
 import { ApiClient } from './client.ts';
 import type { ApiError } from './errors.ts';
@@ -123,6 +123,11 @@ export const useRemoveSite = () =>
 export const useClearSite = () =>
   useChange((host: string) =>
     api.call(api.rpc.v1.sites[':host'].data.$delete({ param: { host } })),
+  );
+
+export const useSetRetention = (host: string) =>
+  useChange((months: KeepMonths) =>
+    api.call(api.rpc.v1.sites[':host'].retention.$put({ param: { host }, json: { months } })),
   );
 
 export const useSetPublicLink = (host: string) =>

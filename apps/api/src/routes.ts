@@ -24,6 +24,7 @@ export function buildRoutes({ handlers: h }: App) {
     .post('/v1/sites', auth, csrf(), ...h.siteHandlers.add)
     .delete('/v1/sites/:host', auth, ...h.siteHandlers.remove)
     .delete('/v1/sites/:host/data', auth, ...h.siteHandlers.clear)
+    .put('/v1/sites/:host/retention', auth, ...h.siteHandlers.setRetention)
     .put('/v1/sites/:host/public-link', auth, ...h.siteHandlers.share)
     .delete('/v1/sites/:host/public-link', auth, ...h.siteHandlers.unshare)
     .put('/v1/sites/:host/goals/:name', auth, ...h.eventHandlers.addGoal)

@@ -1,7 +1,11 @@
+import { DIMENSIONS } from '@onekind/peekaboo-contracts';
 import { schema, type Database } from '@onekind/peekaboo-db';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 
 const { daily, events, goals, hits, sites, snapshots } = schema;
+
+// Version 0.1.0 also stored totals per referrer.
+const STORED = JSON.stringify(['total', ...DIMENSIONS, 'referrer']);
 
 export class SiteRepository {
   constructor(private readonly db: Database) {}
@@ -20,6 +24,38 @@ export class SiteRepository {
 
   async setPublicId(host: string, publicId: string | null): Promise<void> {
     await this.db.update(sites).set({ publicId }).where(eq(sites.host, host));
+  }
+
+  async setKeepMonths(host: string, keepMonths: number | null): Promise<void> {
+    await this.db.update(sites).set({ keepMonths }).where(eq(sites.host, host));
+  }
+
+  // Deletes up to `limit` rows and returns how many. The totals go last, or they would be added up
+  // again from visits that are still there.
+  async removeBefore(host: string, moment: number, day: number, limit: number): Promise<number> {
+    const deletions = [
+      (rows: number) => sql`
+        DELETE FROM hits WHERE (site, ts, visitor) IN (
+          SELECT site, ts, visitor FROM hits WHERE site = ${host} AND ts < ${moment} LIMIT ${rows}
+        ) RETURNING 1`,
+      (rows: number) => sql`
+        DELETE FROM events WHERE (site, ts, visitor, name) IN (
+          SELECT site, ts, visitor, name FROM events
+          WHERE site = ${host} AND ts < ${moment} LIMIT ${rows}
+        ) RETURNING 1`,
+      (rows: number) => sql`
+        DELETE FROM daily WHERE (site, dim, day, name, country) IN (
+          SELECT site, dim, day, name, country FROM daily
+          WHERE site = ${host} AND dim IN (SELECT value FROM json_each(${STORED})) AND day < ${day}
+          LIMIT ${rows}
+        ) RETURNING 1`,
+    ];
+    let removed = 0;
+    for (const deletion of deletions) {
+      if (removed >= limit) break;
+      removed += (await this.db.all(deletion(limit - removed))).length;
+    }
+    return removed;
   }
 
   // Known limit: one statement per table. Delete in slices if a site outgrows D1's query time limit.

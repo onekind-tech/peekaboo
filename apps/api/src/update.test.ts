@@ -68,5 +68,7 @@ test('an update from 0.1.0 keeps every number', async () => {
     { name: 'signup', visitors: 2, count: 2, goal: true },
   ]);
   expect(await read('/v1/settings')).toEqual({ timezone: 'UTC' });
-  expect(await read('/v1/sites')).toMatchObject([{ host: 'example.com', publicId: 'public-1' }]);
+  expect(await read('/v1/sites')).toEqual([
+    { host: 'example.com', publicId: 'public-1', keepMonths: 24 },
+  ]);
 });

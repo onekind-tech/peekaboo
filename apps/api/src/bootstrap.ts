@@ -29,7 +29,7 @@ export function bootstrap(env: Pick<Bindings, 'DB'>) {
   const db = createDatabase(env.DB);
 
   const settingsService = new SettingsService(new SettingsRepository(db));
-  const sitesService = new SitesService(new SiteRepository(db));
+  const sitesService = new SitesService(new SiteRepository(db), settingsService);
   const visitorsService = new VisitorsService(
     new SaltRepository(db),
     sitesService,
@@ -53,6 +53,7 @@ export function bootstrap(env: Pick<Bindings, 'DB'>) {
   );
 
   return {
+    sitesService,
     statsService,
     visitorsService,
     handlers: {

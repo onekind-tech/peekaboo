@@ -249,7 +249,7 @@ test('sites are added and removed from the dashboard', async () => {
   const added = await add(' https://www.New.dev/some/page ');
   expect([added.status, await added.json()]).toEqual([
     201,
-    { success: true, data: { host: 'new.dev', publicId: null } },
+    { success: true, data: { host: 'new.dev', publicId: null, keepMonths: 24 } },
   ]);
   expect((await add('new.dev')).status).toBe(201);
   expect(await (await get('/v1/sites')).json()).toMatchObject({
@@ -623,6 +623,58 @@ test('the scheduled run deletes the salts of past days, but not the one of today
   ]);
   await app.visitorsService.forgetOldSalts();
   expect(await db.select().from(schema.salts)).toEqual([{ day: today, salt: 'new' }]);
+});
+
+test('visits are deleted after 24 months, unless the site keeps them longer or shorter', async () => {
+  const keep = (host: string, months: unknown, headers = session) =>
+    send('PUT', `/v1/sites/${host}/retention`, { months }, headers);
+  expect((await keep('other.com', null)).status).toBe(204);
+  expect((await keep('example.com', 13)).status).toBe(400);
+  expect((await keep('unknown.dev', 12)).status).toBe(404);
+  expect((await keep('example.com', 12, {})).status).toBe(401);
+
+  await send('PUT', '/v1/settings/timezone', { timezone: 'Asia/Tokyo' });
+  const wall = new Date(Date.now() + 9 * Time.HOUR);
+  // Midnight in Tokyo at the start of the oldest day that is kept.
+  const oldest = (months: number) =>
+    Date.UTC(wall.getUTCFullYear(), wall.getUTCMonth() - months, wall.getUTCDate() + 1) -
+    9 * Time.HOUR;
+  const event = { site: 'example.com', visitor: 'a', name: 'signup', props: {} };
+  await insert(oldest(24) - 1, 'a');
+  await insert(oldest(24), 'b');
+  await insert(oldest(12), 'c');
+  await insert(5, 'd', '/', '', { site: 'other.com' });
+  await db.insert(schema.events).values([
+    { ...event, ts: oldest(24) - 1 },
+    { ...event, ts: oldest(24) },
+  ]);
+
+  const kept = async () =>
+    names((await db.select().from(schema.hits)).map((r) => ({ name: r.visitor })));
+  await app.sitesService.removeExpired();
+  expect(await kept()).toEqual(['b', 'c', 'd']);
+  expect(await db.select().from(schema.events)).toHaveLength(1);
+
+  expect((await keep('example.com', 12)).status).toBe(204);
+  await app.sitesService.removeExpired();
+  expect(await kept()).toEqual(['c', 'd']);
+});
+
+test('a long backlog is deleted in steps, and its totals only once its visits are gone', async () => {
+  await env.DB.prepare(
+    `INSERT INTO hits (site, ts, visitor, path, source, country, browser, device)
+     WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2100)
+     SELECT 'example.com', i, 'v', '/', '', 'US', 'Chrome', 'Desktop' FROM n`,
+  ).run();
+  const run = async () => {
+    await app.sitesService.removeExpired();
+    await app.statsService.rollUp();
+    return [await db.$count(schema.hits), (await db.$count(schema.daily)) > 0];
+  };
+  await app.statsService.rollUp();
+  expect(await run()).toEqual([100, true]);
+  expect(await run()).toEqual([0, false]);
+  expect(await run()).toEqual([0, false]);
 });
 
 test('online counts the visitors of the last 5 minutes', async () => {

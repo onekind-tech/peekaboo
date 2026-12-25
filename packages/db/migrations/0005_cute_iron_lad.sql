@@ -1,0 +1,1 @@
+ALTER TABLE `sites` ADD `keep_months` integer DEFAULT 24;

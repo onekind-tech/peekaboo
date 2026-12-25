@@ -26,10 +26,11 @@ import {
   useRemoveSite,
   useSetGoal,
   useSetPublicLink,
+  useSetRetention,
   useSettings,
   useSites,
 } from '@onekind/peekaboo-api-client/react';
-import type { PresetRange } from '@onekind/peekaboo-contracts';
+import { KEEP_MONTHS, type KeepMonths, type PresetRange } from '@onekind/peekaboo-contracts';
 import { Format } from '@onekind/peekaboo-shared';
 import { CheckIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -53,6 +54,7 @@ export function Settings() {
       <Goals host={host} />
       <PublicLink site={site} />
       <Export host={host} />
+      <Retention key={site.keepMonths} site={site} />
       <Timezone />
       <DangerZone host={host} />
     </div>
@@ -245,6 +247,50 @@ function Export({ host }: { host: string }) {
           Download CSV
         </a>
       </div>
+    </Section>
+  );
+}
+
+const keepLabel = (months: number | null) => (months === null ? 'Forever' : `${months} months`);
+const KEEP_CHOICES: KeepMonths[] = [...KEEP_MONTHS, null];
+
+function Retention({ site: { host, keepMonths } }: { site: SiteView }) {
+  const setRetention = useSetRetention(host);
+  const [chosen, setChosen] = useState(keepLabel(keepMonths));
+  const months = KEEP_CHOICES.find((choice) => keepLabel(choice) === chosen) ?? null;
+  const shorter = months !== null && months < (keepMonths ?? Infinity);
+  return (
+    <Section
+      title="Keep visits"
+      about="Older visits, events and totals are deleted. It applies to this site only."
+    >
+      <div className="flex flex-wrap gap-2">
+        <SelectMenu
+          label="How long to keep visits"
+          options={KEEP_CHOICES.map(keepLabel).map((label) => ({ value: label, label }))}
+          value={chosen}
+          onChange={setChosen}
+        />
+        {shorter ? (
+          <ConfirmDialog
+            host={host}
+            action="Delete older visits"
+            title={`Keep only ${months} months for ${host}?`}
+            run={() => setRetention.mutateAsync(months)}
+          >
+            Visits, events and totals older than {months} months are deleted, starting within the
+            hour. On a busy site this can take a few days. This cannot be undone.
+          </ConfirmDialog>
+        ) : (
+          <Button
+            disabled={months === keepMonths || setRetention.isPending}
+            onClick={() => setRetention.mutate(months)}
+          >
+            Save
+          </Button>
+        )}
+      </div>
+      <ErrorText>{setRetention.error?.describe()}</ErrorText>
     </Section>
   );
 }
