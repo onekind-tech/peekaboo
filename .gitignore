@@ -9,9 +9,11 @@ out
 .env.*
 coverage
 *.tsbuildinfo
+next-env.d.ts
 *.log
 .DS_Store
 .agents
 .claude
+.mcp.json
 test-results
 playwright-report
