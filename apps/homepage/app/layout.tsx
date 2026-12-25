@@ -10,5 +10,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <Document>{children}</Document>;
+  return (
+    <Document>
+      {children}
+      {process.env.NODE_ENV === 'production' && (
+        <script
+          defer
+          data-site-id="peekaboo.onekind.tech"
+          src="https://peek.onekind.tech/t.js"
+        />
+      )}
+    </Document>
+  );
 }

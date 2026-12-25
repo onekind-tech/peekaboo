@@ -13,6 +13,7 @@
     "preview": "pnpm build && pnpm db:migrate && pnpm --filter @onekind/peekaboo-api dev",
     "seed": "pnpm db:migrate && pnpm --filter @onekind/peekaboo-api seed",
     "deploy": "pnpm --filter @onekind/peekaboo build && node packages/cli/dist/install.js install",
+    "preview:homepage": "pnpm --filter @onekind/peekaboo-homepage run preview",
     "deploy:homepage": "pnpm --filter @onekind/peekaboo-homepage run deploy",
     "release:version": "pnpm --filter ./packages/cli --filter ./packages/sdk exec npm version --no-git-tag-version",
     "release:preview": "pnpm -r publish --dry-run --no-git-checks",

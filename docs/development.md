@@ -19,15 +19,16 @@ pnpm dev
 
 ## Commands
 
-| Command                | What it does                                             |
-| ---------------------- | -------------------------------------------------------- |
-| `pnpm check`           | Types, lint, format, unused code and tests; CI runs this |
-| `pnpm test`            | Only the tests, against a throwaway local database       |
-| `pnpm preview`         | The production build, served by the Worker on :8787      |
-| `pnpm seed`            | Replaces the made-up traffic in the local database       |
-| `pnpm db:generate`     | Writes a migration after a change to the models          |
-| `pnpm run deploy`      | Deploys your copy to your Cloudflare account             |
-| `pnpm deploy:homepage` | Deploys the homepage, for maintainers                    |
+| Command                 | What it does                                             |
+| ----------------------- | -------------------------------------------------------- |
+| `pnpm check`            | Types, lint, format, unused code and tests; CI runs this |
+| `pnpm test`             | Only the tests, against a throwaway local database       |
+| `pnpm preview`          | The production build, served by the Worker on :8787      |
+| `pnpm seed`             | Replaces the made-up traffic in the local database       |
+| `pnpm db:generate`      | Writes a migration after a change to the models          |
+| `pnpm run deploy`       | Deploys your copy to your Cloudflare account             |
+| `pnpm preview:homepage` | The production homepage, served by its Worker on :8788   |
+| `pnpm deploy:homepage`  | Deploys the homepage, for maintainers                    |
 
 ## Try the tracker
 
@@ -47,6 +48,18 @@ Run `pnpm preview`, add a site, and put the tag it shows you in any page, for ex
 | `packages/api-client`          | Typed API client and React hooks                      |
 
 The API goes handler, service, repository. [AGENTS.md](../AGENTS.md) has the rules for each layer and for the dashboard; read it before your first change.
+
+## Deploy the homepage
+
+For maintainers. It is a Worker of its own, `peekaboo-homepage`, with only static files, so visits to it are free.
+
+1. `pnpm preview:homepage` builds it and serves it on <http://localhost:8788>, as Cloudflare will.
+2. `pnpm --filter @onekind/peekaboo-homepage exec wrangler login` signs in to Cloudflare. Once per machine.
+3. `pnpm deploy:homepage` builds it and deploys it to <https://peekaboo.onekind.tech>. Run it again for every update.
+
+The domain is set in `apps/homepage/wrangler.jsonc`. Wrangler creates its DNS record and certificate, so `onekind.tech` has to be in the Cloudflare account you sign in to.
+
+`pnpm --filter @onekind/peekaboo-homepage exec wrangler rollback` brings the previous version back.
 
 ## Release
 

@@ -3,4 +3,5 @@
   "name": "peekaboo-homepage",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "out" },
+  "routes": [{ "pattern": "peekaboo.onekind.tech", "custom_domain": true }],
 }

@@ -8,8 +8,6 @@
   "semi": true,
   "sortPackageJson": false,
   "ignorePatterns": [
-    "peekaboo-design",
-    "peekaboo-tokens.css",
     "**/.next",
     "**/out",
     "**/dist",

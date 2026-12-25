@@ -7,6 +7,5 @@
     "packages/sdk": { "entry": ["src/index.ts"] },
     "packages/cli": { "ignoreDependencies": ["wrangler"] }
   },
-  "ignore": ["peekaboo-design/**"],
   "ignoreIssues": { "apps/web/components/ui/**": ["exports", "types"] }
 }
