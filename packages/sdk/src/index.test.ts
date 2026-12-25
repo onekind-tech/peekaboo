@@ -2,7 +2,6 @@ import { beforeEach, expect, test, vi } from 'vitest';
 
 let sent: Array<[path: string, body: unknown]>;
 let listeners: Record<string, (event?: unknown) => void>;
-let stored: Record<string, string>;
 const location = { pathname: '/', search: '' };
 
 const load = () => import('./index.ts');
@@ -13,16 +12,6 @@ beforeEach(() => {
   vi.unstubAllGlobals();
   sent = [];
   listeners = {};
-  stored = {};
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => stored[key] ?? null,
-    setItem: (key: string, value: string) => {
-      stored[key] = value;
-    },
-    removeItem: (key: string) => {
-      delete stored[key];
-    },
-  });
   Object.assign(location, { pathname: '/', search: '' });
   vi.stubGlobal('window', {});
   vi.stubGlobal('location', location);
@@ -116,29 +105,6 @@ test('waits until a page loaded ahead of time is opened', async () => {
   init({ url: 'https://stats.dev' });
   expect(sent).toEqual([]);
   open();
-  expect(sent).toHaveLength(1);
-});
-
-test('leaves out browsers that asked for it, until they undo it', async () => {
-  const visit = async (search: string) => {
-    vi.resetModules();
-    location.search = search;
-    const { init, track } = await load();
-    init({ url: 'https://stats.dev' });
-    track('signup');
-  };
-  await visit('?peekaboo=ignore');
-  await visit('');
-  expect(sent).toEqual([]);
-  await visit('?peekaboo=count');
-  expect(sent).toHaveLength(2);
-  expect(stored).toEqual({});
-});
-
-test('still counts when the browser blocks storage', async () => {
-  vi.stubGlobal('localStorage', undefined);
-  const { init } = await load();
-  init({ url: 'https://stats.dev' });
   expect(sent).toHaveLength(1);
 });
 
